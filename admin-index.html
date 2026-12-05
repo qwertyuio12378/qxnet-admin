@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-ver="v25">
+<html lang="zh-CN" data-ver="v26">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -349,6 +349,9 @@
   .dm-item .k{ font-size:10.5px; color:var(--faint); margin-bottom:4px; }
   .dm-item .v{ font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; color:#344054; word-break:break-all; }
 
+  .modal-confirm{ max-width:400px; }
+  .modal-confirm .modal-sub{ margin:-6px 0 4px; font-size:13px; color:#667085; line-height:1.7; }
+
   /* ===== Toast ===== */
   .toast{ position:fixed; left:50%; bottom:96px; transform:translate(-50%,10px); z-index:90;
     background:rgba(17,24,39,.92); color:#fff; font-size:13px; padding:10px 18px; border-radius:999px;
@@ -421,7 +424,7 @@
       <span>qxnet-admin.de5.net</span>
     </div>
   </div>
-  <div class="login-meta">QXNET Admin · v25</div>
+  <div class="login-meta">QXNET Admin · v26</div>
 </div>
 
 <!-- 主视图 -->
@@ -779,6 +782,18 @@
   </div>
 </div>
 
+<!-- 页面内确认弹窗（替代被 WebView 屏蔽的原生 confirm） -->
+<div class="modal-mask" id="confirmModal">
+  <div class="modal modal-confirm">
+    <h3 id="confirmTitle">确认操作</h3>
+    <p class="modal-sub" id="confirmMsg"></p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="confirmCancel">取消</button>
+      <button class="btn btn-danger" id="confirmOk">确认</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -831,6 +846,37 @@ async function api(path, opts = {}) {
 function toast(msg) {
   const t = $('toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ===== 页面内确认框（部分 WebView 会屏蔽原生 confirm，导致按钮点了没反应） =====
+let confirmHook = null;
+function askConfirm(opt) {
+  opt = opt || {};
+  return new Promise(function (resolve) {
+    confirmHook = resolve;
+    $('confirmTitle').textContent = opt.title || '确认操作';
+    $('confirmMsg').textContent = opt.message || '';
+    const ok = $('confirmOk');
+    ok.textContent = opt.okText || '确认';
+    ok.classList.toggle('btn-danger', opt.danger !== false);
+    ok.classList.toggle('btn-primary', opt.danger === false);
+    $('confirmCancel').textContent = opt.cancelText || '取消';
+    $('confirmModal').classList.add('show');
+  });
+}
+function closeConfirm(val) {
+  const box = $('confirmModal');
+  if (box) box.classList.remove('show');
+  const r = confirmHook; confirmHook = null;
+  if (r) r(val);
+}
+if ($('confirmOk')) $('confirmOk').onclick = function () { closeConfirm(true); };
+if ($('confirmCancel')) $('confirmCancel').onclick = function () { closeConfirm(false); };
+if ($('confirmModal')) {
+  $('confirmModal').addEventListener('click', function (e) { if (e.target === this) closeConfirm(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && $('confirmModal').classList.contains('show')) closeConfirm(false);
+  });
 }
 
 // ===== 登录 / 登出 =====
@@ -1182,7 +1228,7 @@ $('userBody').addEventListener('click', async e => {
     resetTarget = id; $('resetEmail').textContent = email; $('resetPwd').value = '';
     $('resetModal').classList.add('show');
   } else if (act === 'unbind') {
-    if (!confirm(`确认解绑 ${email} 绑定的设备？解绑后可在新设备登录。`)) return;
+    if (!(await askConfirm({ title: '解绑设备', message: `确认解绑 ${email} 绑定的设备？解绑后可在新设备登录。`, okText: '确认解绑', danger: false }))) return;
     const j = await api('/users/' + id + '/unbind-device', { method: 'POST' });
     toast(j.msg); if (j.code === 0) loadUsers(true);
   } else if (act === 'ban') {
@@ -1194,7 +1240,7 @@ $('userBody').addEventListener('click', async e => {
       $('banModal').classList.add('show');
     }
   } else if (act === 'del') {
-    if (!confirm('确认删除该用户？此操作不可恢复')) return;
+    if (!(await askConfirm({ title: '删除用户', message: '确认删除该用户？此操作不可恢复。', okText: '确认删除' }))) return;
     const j = await api('/users/' + id, { method: 'DELETE' });
     toast(j.msg); if (j.code === 0) loadUsers(true);
   }
@@ -1280,14 +1326,14 @@ $('cardBody').addEventListener('click', async e => {
   const btn = e.target.closest('button'); if (!btn) return;
   if (btn.classList.contains('copy-btn')) { copyText(btn.dataset.key); return; }
   if (btn.dataset.act === 'del-card') {
-    if (!confirm('确认删除该卡密？此操作不可恢复。')) return;
+    if (!(await askConfirm({ title: '删除卡密', message: '确认删除该卡密？此操作不可恢复。', okText: '确认删除' }))) return;
     const j = await api('/cards/' + btn.dataset.id, { method: 'DELETE' });
     toast(j.msg); if (j.code === 0) loadCards(true);
     return;
   }
   const used = btn.dataset.used === '1';
   const tip = used ? '确认吊销该卡密？将同时封禁使用它注册的账号，此操作不可恢复。' : '确认作废该卡密？';
-  if (!confirm(tip)) return;
+  if (!(await askConfirm({ title: used ? '吊销卡密' : '作废卡密', message: tip, okText: used ? '确认吊销' : '确认作废' }))) return;
   const j = await api('/cards/' + btn.dataset.id + '/revoke', { method: 'POST' });
   toast(j.msg); if (j.code === 0) { usersAt = 0; loadCards(true); }
 });
@@ -1882,7 +1928,7 @@ if ($('wlBody')) $('wlBody').addEventListener('click', async e => {
   const btn = e.target.closest('button'); if (!btn) return;
   const act = btn.dataset.act, id = btn.dataset.id;
   if (act === 'del') {
-    if (!confirm('删除 ' + (btn.dataset.cidr || '') + ' ？删除后这个网络将无法登录后台。')) return;
+    if (!(await askConfirm({ title: '删除白名单', message: '删除 ' + (btn.dataset.cidr || '') + ' ？删除后这个网络将无法登录后台。', okText: '确认删除' }))) return;
     const j = await api('/ip-whitelist/' + id, { method: 'DELETE' });
     toast(j.msg || (j.code === 0 ? '已删除' : '删除失败'));
     if (j.code === 0) loadWhitelist();
