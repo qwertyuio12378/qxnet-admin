@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-ver="v27">
+<html lang="zh-CN" data-ver="v28">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -366,37 +366,78 @@
     opacity:0; pointer-events:none; transition:.22s; max-width:84vw; text-align:center; }
   .toast.show{ opacity:1; transform:translate(-50%,0); }
 
-  /* ===== 登录 ===== */
-  #loginView{ min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
-    padding:24px; background:radial-gradient(120% 58% at 50% 0%,#EAF1FF 0%,#F2F3F6 48%,#F2F3F6 100%); }
-  .login-box{ width:100%; max-width:384px; background:#fff; border-radius:24px; padding:26px 22px 22px;
-    box-shadow:0 24px 60px rgba(16,24,40,.10); border:1px solid rgba(16,24,40,.03); }
-  .login-head{ display:flex; align-items:center; gap:12px; margin-bottom:14px; }
-  .login-mark{ width:44px; height:44px; border-radius:14px; background:linear-gradient(140deg,#3B82F6,#1D4ED8);
-    color:#fff; display:grid; place-items:center; box-shadow:0 10px 22px rgba(47,107,255,.30); }
-  .login-mark svg{ width:24px; height:24px; }
-  .login-head-txt b{ display:block; font-size:17px; font-weight:800; letter-spacing:.2px; }
-  .login-head-txt span{ font-size:9.5px; color:#98A2B3; letter-spacing:1.8px; }
-  .login-desc{ font-size:12.5px; color:#667085; line-height:1.75; margin-bottom:18px; }
-  .login-desc em{ font-style:normal; color:#2F6BFF; }
-  .login-field{ margin-bottom:12px; position:relative; }
-  .login-field label{ display:block; font-size:11.5px; color:#667085; margin-bottom:6px; }
-  .login-field input{ width:100%; border:1px solid #E9ECF2; background:#FAFBFC; border-radius:13px;
-    padding:13px 14px; font-size:14px; color:var(--ink); outline:none; }
-  .login-field input:focus{ border-color:#B7CDFF; background:#fff; box-shadow:0 0 0 3px rgba(47,107,255,.10); }
-  .login-field.pw input{ padding-right:46px; }
-  .lf-toggle{ position:absolute; right:7px; bottom:6px; width:34px; height:34px; border:0; background:none;
-    color:#98A2B3; display:grid; place-items:center; }
-  .lf-toggle svg{ width:19px; height:19px; }
-  .login-err{ display:none; font-size:12px; color:var(--danger); margin:0 2px 10px; }
+  /* ===== 登录 / 代理注册（摇光云风格） ===== */
+  #loginView,#regView{ min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:26px 18px 30px; position:relative; overflow:hidden;
+    background:linear-gradient(180deg,#2C86C5 0%,#3F66A6 26%,#564B8F 46%,#7A3F8F 66%,#A23F8F 84%,#B342A1 100%); }
+  #loginView::before,#regView::before{ content:''; position:absolute; inset:-18% -30% auto; height:62%; pointer-events:none;
+    background:radial-gradient(50% 62% at 50% 0%,rgba(168,208,255,.35),rgba(168,208,255,0) 70%); }
+  .login-box{ position:relative; z-index:1; width:100%; max-width:384px; background:#fff; border-radius:26px;
+    overflow:hidden; box-shadow:0 28px 64px rgba(20,10,64,.38); }
+  .login-art{ height:240px; position:relative; background:#3FE0D0; }
+  .login-art svg{ display:block; width:100%; height:100%; }
+  .login-body{ padding:22px 22px 20px; }
+  .login-title{ text-align:center; font-size:25px; font-weight:800; letter-spacing:4px; color:#111827; margin:2px 0 22px; }
+  .lg-field{ position:relative; margin-bottom:14px; }
+  .lg-field input{ width:100%; height:52px; border:1px solid #E6E8EC; background:#FAFAFB; border-radius:14px;
+    padding:0 46px 0 48px; font-size:14px; color:#111827; outline:none; transition:.16s; }
+  .lg-field input::placeholder{ color:#A5ACB8; }
+  .lg-field input:focus{ border-color:#B9CDFF; background:#fff; box-shadow:0 0 0 4px rgba(79,124,255,.10); }
+  .lg-ico{ position:absolute; left:16px; top:50%; transform:translateY(-50%); width:20px; height:20px; color:#A9B0BC; pointer-events:none; }
+  .lg-eye{ position:absolute; right:8px; top:50%; transform:translateY(-50%); width:36px; height:36px; border:0; background:none;
+    color:#A9B0BC; display:grid; place-items:center; }
+  .lg-eye svg{ width:20px; height:20px; }
+  .lg-role{ display:flex; align-items:center; justify-content:center; gap:34px; margin:20px 0 22px; }
+  .lg-role label{ display:inline-flex; align-items:center; gap:9px; font-size:15px; color:#1F2937; font-weight:600; cursor:pointer; }
+  .lg-role input{ position:absolute; opacity:0; width:0; height:0; pointer-events:none; }
+  .lg-radio{ width:21px; height:21px; border-radius:50%; border:2px solid #D6D9DF; display:grid; place-items:center; transition:.15s; }
+  .lg-radio::after{ content:''; width:9px; height:9px; border-radius:50%; background:transparent; transition:.15s; }
+  .lg-role input:checked + .lg-radio{ border-color:#111827; }
+  .lg-role input:checked + .lg-radio::after{ background:#111827; }
+  .lg-submit{ width:100%; height:51px; border:0; border-radius:14px; color:#fff; font-size:16px; font-weight:700; letter-spacing:4px;
+    background:linear-gradient(135deg,#7EA8FF 0%,#4F7DFF 45%,#2F63F6 100%);
+    box-shadow:0 12px 24px rgba(60,110,255,.34), inset 0 1px 0 rgba(255,255,255,.35); }
+  .lg-submit:active{ transform:scale(.985); }
+  .lg-submit:disabled{ opacity:.7; }
+  .lg-link{ display:block; margin:20px auto 2px; border:0; background:none; color:#3D6DFF; font-size:15px; font-weight:600; letter-spacing:1px; }
+  .login-err{ display:none; font-size:12.5px; color:#DD3B4B; margin:-4px 2px 12px; text-align:center; }
   .login-err.on{ display:block; }
-  .login-submit{ width:100%; height:48px; border:0; border-radius:14px; color:#fff; font-size:15.5px; font-weight:700;
-    letter-spacing:3px; background:linear-gradient(140deg,#3B82F6,#2F6BFF); box-shadow:0 12px 26px rgba(47,107,255,.28); }
-  .login-submit:active{ transform:scale(.985); }
-  .login-foot{ display:flex; justify-content:space-between; align-items:center; margin-top:16px; font-size:10.5px; color:#98A2B3; }
-  .lf-safe{ display:inline-flex; align-items:center; gap:4px; }
-  .lf-safe svg{ width:12px; height:12px; }
-  .login-meta{ margin-top:16px; font-size:10.5px; color:#9AA3B2; letter-spacing:.3px; }
+  .login-meta{ position:relative; z-index:1; margin-top:18px; font-size:10.5px; color:rgba(255,255,255,.72); letter-spacing:.4px; }
+
+  /* ===== 头像菜单 ===== */
+  .sheet-mask{ position:fixed; inset:0; z-index:85; background:rgba(16,24,40,.42); backdrop-filter:blur(3px); display:none;
+    align-items:flex-end; justify-content:center; }
+  .sheet-mask.show{ display:flex; }
+  .sheet{ width:100%; max-width:560px; background:#fff; border-radius:22px 22px 0 0; padding:8px 14px calc(16px + env(safe-area-inset-bottom));
+    animation:sheet .2s ease; }
+  .sheet-handle{ width:36px; height:4px; border-radius:2px; background:#E4E7EC; margin:4px auto 12px; }
+  .sheet-head{ display:flex; align-items:center; gap:11px; padding:2px 6px 14px; border-bottom:1px solid #F2F4F7; margin-bottom:8px; }
+  .sheet-head .ava{ width:42px; height:42px; font-size:17px; }
+  .sheet-head b{ display:block; font-size:15.5px; }
+  .sheet-head span{ font-size:11.5px; color:#98A2B3; }
+  .sheet-item{ width:100%; display:flex; align-items:center; gap:10px; border:0; background:none; padding:13px 8px;
+    font-size:14.5px; color:#1D2939; border-radius:12px; }
+  .sheet-item:active{ background:#F7F9FC; }
+  .sheet-item .si{ width:30px; height:30px; border-radius:9px; background:#F2F6FF; color:#3B82F6; display:grid; place-items:center; flex:0 0 30px; }
+  .sheet-item .si svg{ width:16px; height:16px; }
+  .sheet-item.danger{ color:#D92D20; }
+  .sheet-item.danger .si{ background:#FEF2F2; color:#D92D20; }
+  .sheet-cancel{ width:100%; height:46px; border:0; background:#F5F7FA; border-radius:13px; font-size:14.5px; color:#475467;
+    margin-top:10px; font-weight:600; }
+
+  /* ===== 代理页 ===== */
+  .ag-head{ display:flex; align-items:center; gap:10px; min-width:0; }
+  .ag-meta{ font-size:11px; color:#98A2B3; margin-top:2px; }
+  .ag-stats{ display:flex; gap:16px; margin-top:9px; font-size:11.5px; color:#667085; flex-wrap:wrap; }
+  .ag-stats b{ color:#1D2939; font-size:13px; margin-right:2px; }
+  .invite-code{ font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:15px; font-weight:800;
+    color:#1D2939; letter-spacing:.6px; }
+  .invite-meta{ font-size:11px; color:#98A2B3; margin-top:4px; }
+  .invite-acts{ display:flex; gap:8px; margin-top:10px; }
+  .tab-item .ava.sm{ width:38px; height:38px; font-size:15px; }
+  .nav-item.role-hide{ display:none; }
+  .tabbar.agent-mode{ grid-template-columns:repeat(3,1fr); }
+  .home-role-tip{ font-size:11.5px; color:#98A2B3; padding:0 4px 8px; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
@@ -406,33 +447,120 @@
 <!-- 登录视图 -->
 <div id="loginView">
   <div class="login-box">
-    <div class="login-head">
-      <div class="login-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5.6" y="5.6" width="16.8" height="16.8" rx="5.2" fill="none" stroke="currentColor" stroke-width="3"/><path d="M18.4 18.4 25.2 25.2" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></div>
-      <div class="login-head-txt"><b>QXNET 管理后台</b><span>ADMIN CONSOLE</span></div>
+    <div class="login-art">
+      <svg viewBox="0 0 720 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="skyA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#63E9D8"/><stop offset="1" stop-color="#27CBBB"/></linearGradient>
+          <linearGradient id="mtFarA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7E9CEF"/><stop offset="1" stop-color="#5C7BD8"/></linearGradient>
+          <linearGradient id="mtMidA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5075D6"/><stop offset="1" stop-color="#3A5BB8"/></linearGradient>
+          <linearGradient id="mtNearA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3F63C4"/><stop offset="1" stop-color="#28449B"/></linearGradient>
+          <linearGradient id="hillA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#97E363"/><stop offset="1" stop-color="#5FC23C"/></linearGradient>
+        </defs>
+        <rect width="720" height="420" fill="url(#skyA)"/>
+        <circle cx="132" cy="118" r="66" fill="#FFF7B2" opacity=".22"/>
+        <g stroke="#FFE45C" stroke-width="9" stroke-linecap="round" opacity=".95">
+          <path d="M132 22v24"/><path d="M132 190v24"/><path d="M32 118h24"/><path d="M208 118h24"/>
+          <path d="M62 48l17 17"/><path d="M185 171l17 17"/><path d="M202 48l-17 17"/><path d="M79 171l-17 17"/>
+        </g>
+        <circle cx="132" cy="118" r="33" fill="#FFE45C"/>
+        <g fill="#FFFFFF" opacity=".55">
+          <path d="M258 118c0-12 11-21 23-21 6-12 23-16 34-6 14-2 23 8 23 18 0 9-8 15-19 15h-44c-10 0-17-2-17-6z"/>
+          <path d="M524 88c0-9 8-15 17-15 5-9 17-12 25-4 11-1 18 6 18 13 0 7-6 11-14 11h-34c-7 0-12-1-12-5z"/>
+        </g>
+        <g stroke="#FFFFFF" stroke-width="2" opacity=".5" fill="none"><path d="M560 60h64"/><path d="M632 66h22"/></g>
+        <path d="M0 318 L86 246 L152 300 L236 206 L330 318 Z" fill="url(#mtFarA)"/>
+        <path d="M178 352 L322 200 L466 352 Z" fill="url(#mtMidA)"/>
+        <path d="M322 200 L354 240 L340 234 L328 248 L314 232 L300 240 Z" fill="#FFFFFF" opacity=".92"/>
+        <path d="M352 352 L474 232 L596 352 Z" fill="url(#mtNearA)"/>
+        <path d="M474 232 L498 260 L486 256 L476 268 L466 252 L452 258 Z" fill="#FFFFFF" opacity=".85"/>
+        <path d="M556 352 L640 280 L720 340 L720 352 Z" fill="url(#mtMidA)"/>
+        <path d="M0 420 L0 356 Q120 322 240 354 Q360 390 480 350 Q600 310 720 348 L720 420 Z" fill="url(#hillA)"/>
+        <path d="M0 420 L0 388 Q170 356 340 386 Q520 420 720 380 L720 420 Z" fill="#57B736" opacity=".9"/>
+      </svg>
     </div>
-    <p class="login-desc">管理卡密授权、账号与访问记录，以及客户端启动加载的站点地址。<em>仅授权管理员可登录。</em></p>
-    <div class="login-field">
-      <label for="loginUser">管理员账号</label>
-      <input id="loginUser" autocomplete="off" placeholder="admin">
-    </div>
-    <div class="login-field pw">
-      <label for="loginPass">管理员密码</label>
-      <input id="loginPass" type="password" placeholder="请输入密码">
-      <button type="button" class="lf-toggle" id="passToggle" aria-label="显示密码">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5c-5 0-9.2 3.1-11 7 1.8 3.9 6 7 11 7s9.2-3.1 11-7c-1.8-3.9-6-7-11-7zm0 11a4 4 0 110-8 4 4 0 010 8zm0-6a2 2 0 100 4 2 2 0 000-4z"/></svg>
-      </button>
-    </div>
-    <div class="login-err" id="loginErr"></div>
-    <button class="login-submit" id="loginBtn">登 录</button>
-    <div class="login-foot">
-      <span class="lf-safe">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 3v6c0 5-3.4 8.6-8 11-4.6-2.4-8-6-8-11V5l8-3z"/></svg>
-        IP 白名单保护
-      </span>
-      <span>qxnet-admin.de5.net</span>
+    <div class="login-body">
+      <h2 class="login-title">登 录</h2>
+      <div class="lg-field">
+        <svg class="lg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="3.4"/><path d="M5.2 19.6c0-3 3-4.8 6.8-4.8s6.8 1.8 6.8 4.8"/></svg>
+        <input id="loginUser" autocomplete="username" placeholder="用户名/邮箱">
+      </div>
+      <div class="lg-field">
+        <svg class="lg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4.6" y="10.4" width="14.8" height="9.6" rx="2.4"/><path d="M8.2 10.4V7.8a3.8 3.8 0 017.6 0v2.6"/></svg>
+        <input id="loginPass" type="password" autocomplete="current-password" placeholder="密码">
+        <button type="button" class="lg-eye" id="passToggle" aria-label="显示密码">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5c-5 0-9.2 3.1-11 7 1.8 3.9 6 7 11 7s9.2-3.1 11-7c-1.8-3.9-6-7-11-7zm0 11a4 4 0 110-8 4 4 0 010 8zm0-6a2 2 0 100 4 2 2 0 000-4z"/></svg>
+        </button>
+      </div>
+      <div class="login-err" id="loginErr"></div>
+      <div class="lg-role">
+        <label><input type="radio" name="loginRole" value="author" checked><span class="lg-radio"></span>作者登录</label>
+        <label><input type="radio" name="loginRole" value="agent"><span class="lg-radio"></span>代理登录</label>
+      </div>
+      <button class="lg-submit" id="loginBtn">登录</button>
+      <button class="lg-link" id="toRegister">代理注册</button>
     </div>
   </div>
-  <div class="login-meta">QXNET Admin · v27</div>
+  <div class="login-meta">QXNET Admin · v28</div>
+</div>
+
+<!-- 代理注册视图 -->
+<div id="regView" class="hidden">
+  <div class="login-box">
+    <div class="login-art">
+      <svg viewBox="0 0 720 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="skyB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#63E9D8"/><stop offset="1" stop-color="#27CBBB"/></linearGradient>
+          <linearGradient id="mtFarB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7E9CEF"/><stop offset="1" stop-color="#5C7BD8"/></linearGradient>
+          <linearGradient id="mtMidB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5075D6"/><stop offset="1" stop-color="#3A5BB8"/></linearGradient>
+          <linearGradient id="mtNearB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3F63C4"/><stop offset="1" stop-color="#28449B"/></linearGradient>
+          <linearGradient id="hillB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#97E363"/><stop offset="1" stop-color="#5FC23C"/></linearGradient>
+        </defs>
+        <rect width="720" height="420" fill="url(#skyB)"/>
+        <circle cx="132" cy="118" r="66" fill="#FFF7B2" opacity=".22"/>
+        <g stroke="#FFE45C" stroke-width="9" stroke-linecap="round" opacity=".95">
+          <path d="M132 22v24"/><path d="M132 190v24"/><path d="M32 118h24"/><path d="M208 118h24"/>
+          <path d="M62 48l17 17"/><path d="M185 171l17 17"/><path d="M202 48l-17 17"/><path d="M79 171l-17 17"/>
+        </g>
+        <circle cx="132" cy="118" r="33" fill="#FFE45C"/>
+        <g fill="#FFFFFF" opacity=".55">
+          <path d="M258 118c0-12 11-21 23-21 6-12 23-16 34-6 14-2 23 8 23 18 0 9-8 15-19 15h-44c-10 0-17-2-17-6z"/>
+          <path d="M524 88c0-9 8-15 17-15 5-9 17-12 25-4 11-1 18 6 18 13 0 7-6 11-14 11h-34c-7 0-12-1-12-5z"/>
+        </g>
+        <g stroke="#FFFFFF" stroke-width="2" opacity=".5" fill="none"><path d="M560 60h64"/><path d="M632 66h22"/></g>
+        <path d="M0 318 L86 246 L152 300 L236 206 L330 318 Z" fill="url(#mtFarB)"/>
+        <path d="M178 352 L322 200 L466 352 Z" fill="url(#mtMidB)"/>
+        <path d="M322 200 L354 240 L340 234 L328 248 L314 232 L300 240 Z" fill="#FFFFFF" opacity=".92"/>
+        <path d="M352 352 L474 232 L596 352 Z" fill="url(#mtNearB)"/>
+        <path d="M474 232 L498 260 L486 256 L476 268 L466 252 L452 258 Z" fill="#FFFFFF" opacity=".85"/>
+        <path d="M556 352 L640 280 L720 340 L720 352 Z" fill="url(#mtMidB)"/>
+        <path d="M0 420 L0 356 Q120 322 240 354 Q360 390 480 350 Q600 310 720 348 L720 420 Z" fill="url(#hillB)"/>
+        <path d="M0 420 L0 388 Q170 356 340 386 Q520 420 720 380 L720 420 Z" fill="#57B736" opacity=".9"/>
+      </svg>
+    </div>
+    <div class="login-body">
+      <h2 class="login-title">代理注册</h2>
+      <div class="lg-field">
+        <svg class="lg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="3.4"/><path d="M5.2 19.6c0-3 3-4.8 6.8-4.8s6.8 1.8 6.8 4.8"/></svg>
+        <input id="regAccount" autocomplete="off" placeholder="账号">
+      </div>
+      <div class="lg-field">
+        <svg class="lg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4.6" y="10.4" width="14.8" height="9.6" rx="2.4"/><path d="M8.2 10.4V7.8a3.8 3.8 0 017.6 0v2.6"/></svg>
+        <input id="regPass" type="password" autocomplete="new-password" placeholder="密码">
+      </div>
+      <div class="lg-field">
+        <svg class="lg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4.6" y="10.4" width="14.8" height="9.6" rx="2.4"/><path d="M8.2 10.4V7.8a3.8 3.8 0 017.6 0v2.6"/></svg>
+        <input id="regPass2" type="password" autocomplete="new-password" placeholder="确认密码">
+      </div>
+      <div class="lg-field">
+        <svg class="lg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="5.6" width="17.6" height="12.8" rx="3"/><circle cx="9" cy="11" r="1.9"/><path d="M6.2 15.4c.4-1.6 1.5-2.4 2.8-2.4s2.4.8 2.8 2.4"/><path d="M14.4 10.6h3.4M14.4 13.6h3.4"/></svg>
+        <input id="regInvite" autocomplete="off" placeholder="邀请码">
+      </div>
+      <div class="login-err" id="regErr"></div>
+      <button class="lg-submit" id="regBtn">注册</button>
+      <button class="lg-link" id="backLogin">返回登录</button>
+    </div>
+  </div>
+  <div class="login-meta">QXNET Agent · v28</div>
 </div>
 
 <!-- 主视图 -->
@@ -449,18 +577,18 @@
 
   <!-- 首页 -->
   <section id="page-home" class="page">
-    <div class="home-head"><h2>运营控制台</h2><button class="mini-btn" id="homeRefresh">刷新数据</button></div>
+    <div class="home-head"><h2 id="homeSubTitle">运营控制台</h2><button class="mini-btn" id="homeRefresh">刷新数据</button></div>
 
     <div class="card">
       <div class="level-head">
-        <span class="level-title">当前等级</span>
-        <span class="pill">可售卡密：<b id="homeFree">—</b> 个</span>
+        <span class="level-title" id="homeLevelTitle">当前等级</span>
+        <span class="pill"><span id="homePillLabel">可售卡密：</span><b id="homeFree">—</b> 个</span>
       </div>
       <div class="kvrow">
-        <span class="k">等级</span><span class="level-chip">超级管理员</span>
-        <i class="vsep"></i><span class="k">数据范围</span><span class="v">全站所有数据</span>
+        <span class="k">等级</span><span class="level-chip" id="homeLevelChip">超级管理员</span>
+        <i class="vsep"></i><span class="k">数据范围</span><span class="v" id="homeDataRange">全站所有数据</span>
       </div>
-      <div class="kvrow"><span class="k">可用功能</span><span class="v">全站所有功能权限</span></div>
+      <div class="kvrow"><span class="k">可用功能</span><span class="v" id="homeFuncPerm">全站所有功能权限</span></div>
       <div class="kvrow"><span class="k">授权类型</span><span class="v">天卡 / 周卡 / 月卡 / 季卡 / 永久卡</span></div>
       <div class="hostbox">
         <div class="hostrow"><span>认证页</span><b id="homeAuthHost">读取中…</b></div>
@@ -477,6 +605,8 @@
         <button class="quick" data-quick="records">查看记录</button>
         <button class="quick" data-quick="map">访问地图</button>
         <button class="quick" data-quick="iplist">网络白名单</button>
+        <button class="quick agent-only hidden" data-quick="mycards">我的卡密</button>
+        <button class="quick agent-only hidden" data-quick="myagent">代理信息</button>
       </div>
     </div>
 
@@ -490,7 +620,7 @@
       <div class="datarow"><span>未使用周卡数量</span><span class="v"><b id="homeWeek">—</b><em>个</em></span></div>
     </div>
 
-    <div class="card">
+    <div class="card" id="homeAccountCard">
       <div class="card-title">账号数据</div>
       <div class="datarow"><span>用户总数</span><span class="v"><b id="homeUsers">—</b><em>个</em></span></div>
       <div class="datarow"><span>有效授权</span><span class="v"><b id="homeActive">—</b><em>个</em></span></div>
@@ -574,36 +704,64 @@
     </div>
   </section>
 
-  <!-- 更多 -->
-  <section id="page-more" class="page hidden">
-    <div class="card">
-      <div class="account-row">
-        <div class="ava">A</div>
-        <div class="account-main"><b id="adminName">admin</b><span>超级管理员 · 全站数据</span></div>
-        <span class="badge b-active">在线</span>
+  <!-- 代理 -->
+  <section id="page-agents" class="page hidden">
+    <div id="agentAdmin">
+      <div class="card">
+        <div class="level-head">
+          <span class="level-title">代理体系</span>
+          <span class="pill">代理：<b id="agTotal">—</b> 个</span>
+        </div>
+        <div class="kvrow"><span class="k">启用中</span><span class="v" id="agActive">—</span><i class="vsep"></i><span class="k">已停用</span><span class="v" id="agDisabled">—</span></div>
+        <div class="kvrow"><span class="k">代理卡密</span><span class="v"><b id="agCards">—</b> 张 · 未使用 <b id="agCardsUnused">—</b> 张</span></div>
+        <div class="hostbox">
+          <div class="hostrow"><span>代理权限</span><b>仅本人卡密 · 独立登录</b></div>
+          <div class="hostrow"><span>注册方式</span><b>凭邀请码自助注册</b></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head-row">
+          <div class="card-title" style="margin:0">邀请码</div>
+          <button class="mini-btn" id="newInvite">生成邀请码</button>
+        </div>
+        <div class="list" id="inviteBody"></div>
+        <div class="empty hidden" id="inviteEmpty">还没有邀请码，先生成一个给代理</div>
+      </div>
+      <div class="card">
+        <div class="card-title">代理列表</div>
+        <div class="list" id="agentBody"></div>
+        <div class="empty hidden" id="agentEmpty">还没有代理注册</div>
       </div>
     </div>
-    <div class="card menu">
-      <button class="menu-item" data-goto="visitmap">
-        <span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 21c4.2-4.6 6.4-7.7 6.4-10.4A6.4 6.4 0 005.6 10.6c0 2.7 2.2 5.8 6.4 10.4z"/><circle cx="12" cy="10.3" r="2.3"/></svg></span>
-        访问地图<span class="arr">›</span>
-      </button>
-      <button class="menu-item" data-goto="domain">
-        <span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.6 2.4 2.6 13.8 0 16.4M12 3.8c-2.6 2.4-2.6 13.8 0 16.4"/></svg></span>
-        加载域名<span class="arr">›</span>
-      </button>
-      <button class="menu-item" data-goto="iplist">
-        <span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3.4l7 3.1v5.4c0 4.2-3 8-7 9-4-1-7-4.8-7-9V6.5z"/><path d="M9 12.1l2.1 2.1 4-4.1"/></svg></span>
-        网络白名单<span class="arr">›</span>
-      </button>
+
+    <div id="agentSelf" class="hidden">
+      <div class="card">
+        <div class="account-row">
+          <div class="ava" id="agSelfAva">A</div>
+          <div class="account-main"><b id="agSelfName">—</b><span id="agSelfSub">代理账号 · 仅本人卡密</span></div>
+          <span class="badge b-active" id="agSelfState">正常</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">我的代理数据</div>
+        <div class="datarow"><span>卡密总数</span><span class="v"><b id="agSelfTotal">—</b><em>张</em></span></div>
+        <div class="datarow"><span>未使用卡密</span><span class="v"><b id="agSelfUnused">—</b><em>张</em></span></div>
+        <div class="datarow"><span>已使用卡密</span><span class="v"><b id="agSelfUsed">—</b><em>张</em></span></div>
+        <div class="datarow"><span>注册时间</span><span class="v"><b id="agSelfCreated" style="font-size:13px">—</b></span></div>
+        <div class="datarow"><span>最近登录</span><span class="v"><b id="agSelfLogin" style="font-size:13px">—</b></span></div>
+        <div class="datarow"><span>使用的邀请码</span><span class="v mono" id="agSelfInvite">—</span></div>
+      </div>
+      <div class="card menu">
+        <button class="menu-item" id="agGoCards">
+          <span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3.2" y="5.6" width="17.6" height="12.8" rx="3.2"/><path d="M8 10.2h8M8 13.8h4.6"/></svg></span>
+          我的卡密<span class="arr">›</span>
+        </button>
+        <button class="menu-item danger" id="agLogout">
+          <span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M15 4h3.2A1.8 1.8 0 0120 5.8v12.4A1.8 1.8 0 0118.2 20H15"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg></span>
+          退出登录
+        </button>
+      </div>
     </div>
-    <div class="card menu">
-      <button class="menu-item danger" id="logoutBtn">
-        <span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M15 4h3.2A1.8 1.8 0 0120 5.8v12.4A1.8 1.8 0 0118.2 20H15"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg></span>
-        退出登录
-      </button>
-    </div>
-    <div class="verline"><span id="verText">安全连接</span><span id="buildTag"></span></div>
   </section>
 
   <!-- 访问地图 -->
@@ -710,9 +868,9 @@
       <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect x="5" y="3.6" width="14" height="16.8" rx="2.6"/><path d="M8.6 8.4h6.8M8.6 12h6.8M8.6 15.6h4.2"/></svg></span>
       记录
     </button>
-    <button class="nav-item" data-nav="more">
-      <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect x="4" y="4" width="6.6" height="6.6" rx="2"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="2"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="2"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="2"/></svg></span>
-      更多
+    <button class="nav-item" data-nav="agents">
+      <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.2" cy="8" r="3.1"/><path d="M4.2 19.2c0-2.8 2.7-4.4 6-4.4 1.5 0 2.9.35 4 .98"/><path d="M16.2 18.2l1.7 1.7 3.2-3.4"/></svg></span>
+      代理
     </button>
   </nav>
 </div>
@@ -802,6 +960,53 @@
   </div>
 </div>
 
+<!-- 头像菜单 -->
+<div class="sheet-mask" id="avatarSheet">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div class="ava" id="sheetAva">A</div>
+      <div><b id="sheetName">admin</b><span id="sheetRole">超级管理员 · 全站数据</span></div>
+    </div>
+    <button class="sheet-item author-only" data-goto="visitmap">
+      <span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 21c4.2-4.6 6.4-7.7 6.4-10.4A6.4 6.4 0 005.6 10.6c0 2.7 2.2 5.8 6.4 10.4z"/><circle cx="12" cy="10.3" r="2.3"/></svg></span>
+      访问地图
+    </button>
+    <button class="sheet-item author-only" data-goto="domain">
+      <span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.6 2.4 2.6 13.8 0 16.4M12 3.8c-2.6 2.4-2.6 13.8 0 16.4"/></svg></span>
+      加载域名
+    </button>
+    <button class="sheet-item author-only" data-goto="iplist">
+      <span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3.4l7 3.1v5.4c0 4.2-3 8-7 9-4-1-7-4.8-7-9V6.5z"/><path d="M9 12.1l2.1 2.1 4-4.1"/></svg></span>
+      网络白名单
+    </button>
+    <button class="sheet-item" data-goto="agents">
+      <span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.2" cy="8" r="3.1"/><path d="M4.2 19.2c0-2.8 2.7-4.4 6-4.4 1.5 0 2.9.35 4 .98"/><path d="M16.2 18.2l1.7 1.7 3.2-3.4"/></svg></span>
+      <span id="sheetAgentsLabel">代理管理</span>
+    </button>
+    <button class="sheet-item danger" id="sheetLogout">
+      <span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M15 4h3.2A1.8 1.8 0 0120 5.8v12.4A1.8 1.8 0 0118.2 20H15"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg></span>
+      退出登录
+    </button>
+    <button class="sheet-cancel" id="sheetCancel">取消</button>
+  </div>
+</div>
+
+<!-- 生成邀请码弹窗 -->
+<div class="modal-mask" id="inviteModal">
+  <div class="modal">
+    <h3>生成代理邀请码</h3>
+    <p class="modal-sub">代理用邀请码自助注册；每个邀请码可设置使用次数。</p>
+    <div class="field"><label>生成数量（1-30）</label><input id="inviteCount" type="number" min="1" max="30" value="1"></div>
+    <div class="field"><label>每个可用次数（1-100）</label><input id="inviteMax" type="number" min="1" max="100" value="1"></div>
+    <div class="field"><label>备注（可选）</label><input id="inviteNote" maxlength="60" placeholder="例如 给某位代理"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="inviteCancel">取消</button>
+      <button class="btn btn-primary" id="inviteConfirm">生成</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -811,6 +1016,7 @@ let resetTarget = null;
 let banTarget = null;
 
 const BASE = 'https://gngcducutevgllbaejec.supabase.co/functions/v1/admin-api';
+const BASE_AGENT = 'https://gngcducutevgllbaejec.supabase.co/functions/v1/agent-api';
 
 // 会话三源冗余：localStorage 主 + localStorage 备份 + cookie，降低被单源清理导致掉线的概率
 function setCookie(name, val, days) {
@@ -836,8 +1042,18 @@ function clearToken() {
   clearCookie('admin_token');
 }
 let token = readToken();
+function readAgentToken() { try { return localStorage.getItem('agent_token') || ''; } catch (e) { return ''; } }
+function saveAgentToken(t) { agentToken = t || ''; try { if (agentToken) localStorage.setItem('agent_token', agentToken); else localStorage.removeItem('agent_token'); } catch (e) {} }
+function clearAgentToken() { agentToken = ''; try { localStorage.removeItem('agent_token'); } catch (e) {} }
+let agentToken = readAgentToken();
+let agentMe = null;
+let adminUser = 'admin';
 
 async function api(path, opts = {}) {
+  return ROLE === 'agent' ? apiAgent(path, opts) : apiAdmin(path, opts);
+}
+
+async function apiAdmin(path, opts = {}) {
   const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
   if (token) headers['Authorization'] = 'Bearer ' + token;
   const method = (opts.method || 'GET').toUpperCase();
@@ -846,6 +1062,37 @@ async function api(path, opts = {}) {
   const res = await fetch(url, { ...opts, headers, cache: 'no-store' });
   if (res.status === 401) {
     clearToken();
+    showLogin(); throw new Error('未登录');
+  }
+  return res.json();
+}
+
+async function apiAgent(path, opts = {}) {
+  const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+  if (agentToken) headers['Authorization'] = 'Bearer ' + agentToken;
+  const method = (opts.method || 'GET').toUpperCase();
+  let url = BASE_AGENT + path;
+  if (method === 'GET') url += (url.includes('?') ? '&' : '?') + '_t=' + Date.now();
+  const res = await fetch(url, { ...opts, headers, cache: 'no-store' });
+  if (res.status === 401) {
+    clearAgentToken();
+    ROLE = 'author';
+    showLogin('agent'); throw new Error('未登录');
+  }
+  return res.json();
+}
+
+// 作者端调用 agent-api 的 /admin/* 路由：带管理员 token，由服务端转发 admin-api 校验
+async function apiAgentAdmin(path, opts = {}) {
+  const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  const method = (opts.method || 'GET').toUpperCase();
+  let url = BASE_AGENT + path;
+  if (method === 'GET') url += (url.includes('?') ? '&' : '?') + '_t=' + Date.now();
+  const res = await fetch(url, { ...opts, headers, cache: 'no-store' });
+  if (res.status === 401) {
+    clearToken();
+    ROLE = 'author';
     showLogin(); throw new Error('未登录');
   }
   return res.json();
@@ -888,17 +1135,81 @@ if ($('confirmModal')) {
 }
 
 // ===== 登录 / 登出 =====
-function showLogin() {
+function currentLoginRole() {
+  const r = document.querySelector('input[name="loginRole"]:checked');
+  return r ? r.value : 'author';
+}
+function syncLoginRole() {
+  const agent = currentLoginRole() === 'agent';
+  if ($('loginUser')) $('loginUser').placeholder = agent ? '代理账号' : '用户名/邮箱';
+  if ($('loginBtn')) $('loginBtn').textContent = agent ? '代理登录' : '登录';
+}
+function setLoginRole(role) {
+  const r = document.querySelector('input[name="loginRole"][value="' + (role === 'agent' ? 'agent' : 'author') + '"]');
+  if (r) { r.checked = true; syncLoginRole(); }
+}
+function showLogin(role) {
+  if (role) setLoginRole(role);
   $('loginView').classList.remove('hidden');
+  $('regView').classList.add('hidden');
   $('mainView').classList.add('hidden');
+  const tab = document.querySelector('.tabbar'); if (tab) tab.classList.remove('agent-mode');
+  closeAvatarSheet();
 }
 function showMain() {
   $('loginView').classList.add('hidden');
+  $('regView').classList.add('hidden');
   $('mainView').classList.remove('hidden');
   initDrawer();
+  if (ROLE === 'agent') applyAgentShell(); else applyAdminShell();
   showView('home');
+  if (ROLE === 'agent') return;
   if (!usersCache) { $('userBody').innerHTML = skeletonRows(3); $('userEmpty').classList.add('hidden'); }
   bootstrapAll();
+}
+
+function applyAgentShell() {
+  const tab = document.querySelector('.tabbar'); if (tab) tab.classList.add('agent-mode');
+  document.querySelectorAll('.nav-item').forEach(function (b) {
+    b.classList.toggle('role-hide', b.dataset.nav === 'users' || b.dataset.nav === 'records');
+  });
+  if ($('agentAdmin')) $('agentAdmin').classList.add('hidden');
+  if ($('agentSelf')) $('agentSelf').classList.remove('hidden');
+  document.querySelectorAll('.author-only').forEach(function (el) { el.classList.add('hidden'); });
+  if ($('sheetAgentsLabel')) $('sheetAgentsLabel').textContent = '我的代理';
+  if ($('homeSubTitle')) $('homeSubTitle').textContent = '代理工作台';
+  if ($('homeLevelTitle')) $('homeLevelTitle').textContent = '代理等级';
+  if ($('homePillLabel')) $('homePillLabel').textContent = '可售卡密：';
+  if ($('homeLevelChip')) $('homeLevelChip').textContent = '授权代理';
+  if ($('homeDataRange')) $('homeDataRange').textContent = '仅本人卡密';
+  if ($('homeFuncPerm')) $('homeFuncPerm').textContent = '卡密生成与查看';
+  if ($('homeAccountCard')) $('homeAccountCard').classList.add('hidden');
+  document.querySelectorAll('.quick').forEach(function (b) {
+    const q = b.dataset.quick;
+    if (q === 'users' || q === 'records' || q === 'map' || q === 'iplist' || q === 'custom') b.classList.add('hidden');
+  });
+  document.querySelectorAll('.agent-only').forEach(function (el) { el.classList.remove('hidden'); });
+  if ($('customCardBtn')) $('customCardBtn').classList.add('hidden');
+  if ($('cardCount')) $('cardCount').max = '200';
+}
+
+function applyAdminShell() {
+  const tab = document.querySelector('.tabbar'); if (tab) tab.classList.remove('agent-mode');
+  document.querySelectorAll('.nav-item').forEach(function (b) { b.classList.remove('role-hide'); });
+  if ($('agentAdmin')) $('agentAdmin').classList.remove('hidden');
+  if ($('agentSelf')) $('agentSelf').classList.add('hidden');
+  document.querySelectorAll('.author-only').forEach(function (el) { el.classList.remove('hidden'); });
+  if ($('sheetAgentsLabel')) $('sheetAgentsLabel').textContent = '代理管理';
+  if ($('homeSubTitle')) $('homeSubTitle').textContent = '运营控制台';
+  if ($('homeLevelTitle')) $('homeLevelTitle').textContent = '当前等级';
+  if ($('homePillLabel')) $('homePillLabel').textContent = '可售卡密：';
+  if ($('homeLevelChip')) $('homeLevelChip').textContent = '超级管理员';
+  if ($('homeDataRange')) $('homeDataRange').textContent = '全站所有数据';
+  if ($('homeFuncPerm')) $('homeFuncPerm').textContent = '全站所有功能权限';
+  if ($('homeAccountCard')) $('homeAccountCard').classList.remove('hidden');
+  document.querySelectorAll('.quick').forEach(function (b) { b.classList.remove('hidden'); });
+  document.querySelectorAll('.agent-only').forEach(function (el) { el.classList.add('hidden'); });
+  if ($('customCardBtn')) $('customCardBtn').classList.remove('hidden');
 }
 let drawerReady = false;
 function initDrawer() {
@@ -944,23 +1255,38 @@ async function bootstrapAll() {
 const loginErr = $('loginErr');
 function showLoginErr(msg) { loginErr.textContent = msg; loginErr.classList.add('on'); }
 function clearLoginErr() { loginErr.classList.remove('on'); loginErr.textContent = ''; }
-['loginUser', 'loginPass'].forEach(k => $(k).addEventListener('input', clearLoginErr));
+['loginUser', 'loginPass'].forEach(k => { const el = $(k); if (el) el.addEventListener('input', clearLoginErr); });
+document.querySelectorAll('input[name="loginRole"]').forEach(function (r) {
+  r.addEventListener('change', function () { clearLoginErr(); syncLoginRole(); });
+});
+syncLoginRole();
 
 $('loginBtn').onclick = async () => {
   const btn = $('loginBtn');
+  const role = currentLoginRole();
   const user = $('loginUser').value.trim(), pass = $('loginPass').value;
   clearLoginErr();
-  if (!user) return showLoginErr('请输入管理员账号');
-  if (!pass) return showLoginErr('请输入管理员密码');
+  if (!user) return showLoginErr(role === 'agent' ? '请输入代理账号' : '请输入管理员账号');
+  if (!pass) return showLoginErr('请输入密码');
   btn.disabled = true;
   try {
-    const j = await api('/login', { method: 'POST', body: JSON.stringify({ user: String(user || '').trim(), password: String(pass || '').trim() }) });
-    if (j.code === 0) {
-      token = j.data.token; saveToken(j.data.token);
-      $('adminName').textContent = user; showMain();
+    if (role === 'agent') {
+      ROLE = 'agent';
+      const j = await apiAgent('/login', { method: 'POST', body: JSON.stringify({ account: user, password: pass }) });
+      if (j.code === 0) {
+        saveAgentToken(j.data.token); agentMe = j.data.agent;
+        $('loginPass').value = ''; showMain();
+      } else { ROLE = 'author'; showLoginErr(j.msg || '登录失败'); }
+    } else {
+      ROLE = 'author';
+      const j = await apiAdmin('/login', { method: 'POST', body: JSON.stringify({ user: String(user || '').trim(), password: String(pass || '').trim() }) });
+      if (j.code === 0) {
+        token = j.data.token; saveToken(j.data.token); adminUser = user;
+        $('loginPass').value = ''; showMain();
+      } else showLoginErr(j.msg || '登录失败');
     }
-    else showLoginErr(j.msg || '登录失败');
   } catch (e) {
+    ROLE = 'author';
     showLoginErr('网络异常，请稍后重试');
   } finally {
     btn.disabled = false;
@@ -977,23 +1303,92 @@ $('passToggle').onclick = () => {
     : '<path d="M12 5c-5 0-9.2 3.1-11 7 1.8 3.9 6 7 11 7s9.2-3.1 11-7c-1.8-3.9-6-7-11-7zm0 11a4 4 0 110-8 4 4 0 010 8zm0-6a2 2 0 100 4 2 2 0 000-4z"/>';
 };
 
-$('logoutBtn').onclick = async () => {
-  await api('/logout', { method: 'POST' });
-  clearToken();
-  showLogin();
+// ===== 代理注册 =====
+function showRegErr(msg) { const e = $('regErr'); if (!e) return; e.textContent = msg; e.classList.add('on'); }
+function clearRegErr() { const e = $('regErr'); if (!e) return; e.classList.remove('on'); e.textContent = ''; }
+['regAccount', 'regPass', 'regPass2', 'regInvite'].forEach(k => { const el = $(k); if (el) el.addEventListener('input', clearRegErr); });
+if ($('toRegister')) $('toRegister').onclick = function () {
+  clearRegErr();
+  $('loginView').classList.add('hidden');
+  $('regView').classList.remove('hidden');
+  window.scrollTo(0, 0);
+};
+if ($('backLogin')) $('backLogin').onclick = function () {
+  $('regView').classList.add('hidden');
+  $('loginView').classList.remove('hidden');
+};
+if ($('regBtn')) $('regBtn').onclick = async function () {
+  const btn = $('regBtn');
+  const account = $('regAccount').value.trim();
+  const p1 = $('regPass').value, p2 = $('regPass2').value;
+  const invite = $('regInvite').value.trim();
+  clearRegErr();
+  if (!/^[A-Za-z0-9_.@-]{3,32}$/.test(account)) return showRegErr('账号 3-32 位，仅支持字母、数字、_ . @ -');
+  if (p1.length < 6) return showRegErr('密码至少 6 位');
+  if (p1 !== p2) return showRegErr('两次输入的密码不一致');
+  if (!invite) return showRegErr('请输入邀请码');
+  btn.disabled = true;
+  try {
+    const res = await fetch(BASE_AGENT + '/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ account, password: p1, invite }),
+    });
+    const j = await res.json();
+    if (j.code === 0) {
+      saveAgentToken(j.data.token);
+      agentMe = j.data.agent;
+      ROLE = 'agent';
+      toast('注册成功');
+      showMain();
+    } else {
+      showRegErr(j.msg || '注册失败');
+    }
+  } catch (e) {
+    showRegErr('网络异常，请稍后重试');
+  } finally {
+    btn.disabled = false;
+  }
 };
 
+// ===== 头像菜单 / 退出 =====
+function openAvatarSheet() { const el = $('avatarSheet'); if (el) el.classList.add('show'); }
+function closeAvatarSheet() { const el = $('avatarSheet'); if (el) el.classList.remove('show'); }
+async function doLogout() {
+  try {
+    if (ROLE === 'agent') await apiAgent('/logout', { method: 'POST' });
+    else await apiAdmin('/logout', { method: 'POST' });
+  } catch (e) {}
+  closeAvatarSheet();
+  if (ROLE === 'agent') {
+    clearAgentToken(); agentMe = null; ROLE = 'author';
+    showLogin('agent');
+  } else {
+    clearToken(); ROLE = 'author';
+    showLogin();
+  }
+}
+if ($('sheetLogout')) $('sheetLogout').onclick = doLogout;
+if ($('agLogout')) $('agLogout').onclick = doLogout;
+if ($('sheetCancel')) $('sheetCancel').onclick = closeAvatarSheet;
+if ($('avatarSheet')) $('avatarSheet').addEventListener('click', function (e) { if (e.target === this) closeAvatarSheet(); });
+document.querySelectorAll('#avatarSheet [data-goto]').forEach(function (el) {
+  el.onclick = function () { closeAvatarSheet(); showView(el.dataset.goto); };
+});
+
 // ===== 视图切换 =====
-const VIEWS = ['home', 'users', 'cards', 'records', 'more', 'visitmap', 'domain', 'iplist'];
+const VIEWS = ['home', 'users', 'cards', 'records', 'agents', 'visitmap', 'domain', 'iplist'];
 const SUBVIEWS = ['visitmap', 'domain', 'iplist'];
-const VIEW_TITLE = { home: '【QXNET 管理后台】', users: '用户管理', cards: '授权码', records: '记录查看', more: '更多', visitmap: '访问地图', domain: '加载域名', iplist: '网络白名单' };
+const VIEW_TITLE = { home: '【QXNET 管理后台】', users: '用户管理', cards: '授权码', records: '记录查看', agents: '代理中心', visitmap: '访问地图', domain: '加载域名', iplist: '网络白名单' };
 function showView(name) {
   if (VIEWS.indexOf(name) < 0) name = 'home';
+  if (ROLE === 'agent' && (name === 'users' || name === 'records')) name = 'home';
   currentTab = name;
   VIEWS.forEach(function (k) { const el = $('page-' + k); if (el) el.classList.toggle('hidden', k !== name); });
-  const navKey = SUBVIEWS.indexOf(name) > -1 ? 'more' : name;
+  const navKey = SUBVIEWS.indexOf(name) > -1 ? '' : name;
   document.querySelectorAll('.nav-item').forEach(function (b) { b.classList.toggle('active', b.dataset.nav === navKey); });
-  const title = $('pageTitle'); if (title) title.textContent = VIEW_TITLE[name] || '';
+  const title = $('pageTitle');
+  if (title) title.textContent = (name === 'home' && ROLE === 'agent') ? '【QXNET 代理中心】' : (VIEW_TITLE[name] || '');
   const back = $('backBtn'); if (back) back.classList.toggle('hidden', SUBVIEWS.indexOf(name) < 0);
   window.scrollTo(0, 0);
   if (name === 'users') loadUsers();
@@ -1002,13 +1397,16 @@ function showView(name) {
   if (name === 'domain') loadConfig();
   if (name === 'iplist') loadWhitelist();
   if (name === 'visitmap') setTimeout(function () { loadVisitMap(); }, 40);
-  if (name === 'home') { updateStats(); loadHomeConfig(); }
-  if (name === 'more') checkBuild();
+  if (name === 'home') { updateStats(); loadHomeConfig(); if (ROLE === 'agent') loadAgentMe(); }
+  if (name === 'agents') {
+    if (ROLE === 'agent') renderAgentSelf();
+    else { loadAgents(); checkBuild(); }
+  }
 }
 document.querySelectorAll('.nav-item').forEach(function (b) { b.onclick = function () { showView(b.dataset.nav); }; });
-document.querySelectorAll('[data-goto]').forEach(function (el) { el.onclick = function () { showView(el.dataset.goto); }; });
-if ($('avatarBtn')) $('avatarBtn').onclick = function () { showView('more'); };
-if ($('backBtn')) $('backBtn').onclick = function () { showView('more'); };
+document.querySelectorAll('#mainView [data-goto]').forEach(function (el) { el.onclick = function () { showView(el.dataset.goto); }; });
+if ($('avatarBtn')) $('avatarBtn').onclick = openAvatarSheet;
+if ($('backBtn')) $('backBtn').onclick = function () { showView('agents'); };
 
 // 首页快捷入口
 document.querySelectorAll('.quick').forEach(function (b) {
@@ -1027,9 +1425,14 @@ document.querySelectorAll('.quick').forEach(function (b) {
     if (act === 'records') return showView('records');
     if (act === 'map') return showView('visitmap');
     if (act === 'iplist') return showView('iplist');
+    if (act === 'mycards') return showView('cards');
+    if (act === 'myagent') return showView('agents');
   };
 });
-if ($('homeRefresh')) $('homeRefresh').onclick = function () { refreshAll(); };
+if ($('homeRefresh')) $('homeRefresh').onclick = function () {
+  if (ROLE === 'agent') { loadAgentMe(); loadCards(true); toast('已刷新'); }
+  else refreshAll();
+};
 
 // 卡密类型胶囊
 document.querySelectorAll('#cardTypeChips .chip').forEach(function (c) {
@@ -1340,7 +1743,9 @@ $('cardBody').addEventListener('click', async e => {
     return;
   }
   const used = btn.dataset.used === '1';
-  const tip = used ? '确认吊销该卡密？将同时封禁使用它注册的账号，此操作不可恢复。' : '确认作废该卡密？';
+  const tip = ROLE === 'agent'
+    ? (used ? '确认吊销该卡密？吊销后标记为已使用，不可恢复。' : '确认作废该卡密？作废后该卡密不能再使用。')
+    : (used ? '确认吊销该卡密？将同时封禁使用它注册的账号，此操作不可恢复。' : '确认作废该卡密？');
   if (!(await askConfirm({ title: used ? '吊销卡密' : '作废卡密', message: tip, okText: used ? '确认吊销' : '确认作废' }))) return;
   const j = await api('/cards/' + btn.dataset.id + '/revoke', { method: 'POST' });
   toast(j.msg); if (j.code === 0) { usersAt = 0; loadCards(true); }
@@ -1948,12 +2353,203 @@ if ($('wlBody')) $('wlBody').addEventListener('click', async e => {
   }
 });
 
+// ===== 代理体系 =====
+let agentsCache = null, invitesCache = null;
+function setText(id, v) { const e = $(id); if (e) e.textContent = v; }
+
+async function loadAgentMe() {
+  try {
+    const j = await apiAgent('/me');
+    if (j.code !== 0) return;
+    agentMe = j.data.agent;
+    renderAgentSelf(j.data.stats);
+    if ($('sheetName')) $('sheetName').textContent = agentMe.account || '代理';
+    if ($('sheetRole')) $('sheetRole').textContent = '代理账号 · 仅本人卡密';
+    if ($('sheetAva')) $('sheetAva').textContent = String(agentMe.account || 'A').charAt(0).toUpperCase();
+    const c = await apiAgent('/cards');
+    if (c.code === 0) {
+      cardsCache = c.data || []; cardsAt = Date.now();
+      updateStats();
+      if (currentTab === 'cards') renderCards(cardsCache);
+    }
+  } catch (e) {}
+}
+
+function renderAgentSelf(stats) {
+  const a = agentMe || {};
+  const list = cardsCache || [];
+  const st = stats || {
+    cards_total: list.length,
+    cards_unused: list.filter(function (c) { return !c.used; }).length,
+    cards_used: list.filter(function (c) { return c.used; }).length,
+  };
+  setText('agSelfName', a.account || '代理');
+  setText('agSelfSub', '代理账号 · 仅本人卡密');
+  setText('agSelfAva', String(a.account || 'A').charAt(0).toUpperCase());
+  const badge = $('agSelfState');
+  if (badge) {
+    badge.textContent = a.status === 'active' ? '正常' : '已停用';
+    badge.className = 'badge ' + (a.status === 'active' ? 'b-active' : 'b-banned');
+  }
+  setText('agSelfTotal', st.cards_total != null ? st.cards_total : '—');
+  setText('agSelfUnused', st.cards_unused != null ? st.cards_unused : '—');
+  setText('agSelfUsed', st.cards_used != null ? st.cards_used : '—');
+  setText('agSelfCreated', a.created_at ? fmtTime(a.created_at) : '—');
+  setText('agSelfLogin', a.last_login_at ? fmtTime(a.last_login_at) : '尚未登录');
+  setText('agSelfInvite', a.invite_code || '—');
+}
+
+async function loadAgents(force) {
+  if ($('agentBody') && !agentsCache) $('agentBody').innerHTML = skeletonRows(2);
+  try {
+    const ov = await apiAgentAdmin('/admin/overview');
+    if (ov.code === 0 && ov.data) {
+      const d = ov.data;
+      setText('agTotal', d.agents_total);
+      setText('agActive', d.agents_active);
+      setText('agDisabled', d.agents_disabled);
+      setText('agCards', d.cards_total);
+      setText('agCardsUnused', d.cards_unused);
+    } else if (ov.code !== 0) {
+      toast(ov.msg || '读取代理总览失败');
+    }
+    const ag = await apiAgentAdmin('/admin/agents');
+    if (ag.code === 0) { agentsCache = ag.data || []; renderAgents(agentsCache); }
+    const iv = await apiAgentAdmin('/admin/invites');
+    if (iv.code === 0) { invitesCache = iv.data || []; renderInvites(invitesCache); }
+  } catch (e) {
+    toast('读取代理数据失败');
+  }
+}
+
+function renderInvites(list) {
+  const body = $('inviteBody'); if (!body) return;
+  body.innerHTML = '';
+  if ($('inviteEmpty')) $('inviteEmpty').classList.toggle('hidden', list.length > 0);
+  list.forEach(function (v) {
+    const used = Number(v.used_count || 0), max = Number(v.max_uses || 1);
+    const full = used >= max || v.status !== 'active';
+    const el = document.createElement('div');
+    el.className = 'item';
+    el.innerHTML = `
+      <div class="item-top">
+        <div>
+          <div class="invite-code">${esc(v.code)}</div>
+          <div class="invite-meta">${v.note ? esc(v.note) + ' · ' : ''}已用 ${used}/${max}${full ? ' · 不可再用' : ''}</div>
+        </div>
+        <span class="badge ${full ? 'b-used' : 'b-active'}">${full ? '不可用' : '可用'}</span>
+      </div>
+      <div class="invite-acts">
+        <button class="btn btn-ghost btn-sm" data-act="copy-invite" data-code="${esc(v.code)}">复制</button>
+        <button class="btn btn-danger btn-sm" data-act="del-invite" data-id="${v.id}">删除</button>
+      </div>`;
+    body.appendChild(el);
+  });
+}
+
+function renderAgents(list) {
+  const body = $('agentBody'); if (!body) return;
+  body.innerHTML = '';
+  if ($('agentEmpty')) $('agentEmpty').classList.toggle('hidden', list.length > 0);
+  list.forEach(function (a) {
+    const active = a.status === 'active';
+    const el = document.createElement('div');
+    el.className = 'item ' + (active ? 's-active' : 's-banned');
+    el.innerHTML = `
+      <div class="item-top">
+        <div class="ag-head">
+          <div class="ava ${avaCls(a.account)}">${esc(String(a.account || '?').charAt(0).toUpperCase())}</div>
+          <div>
+            <div class="item-title">${esc(a.account)}</div>
+            <div class="ag-meta">注册 ${esc(fmtTime(a.created_at))} · ${a.last_login_at ? '最近登录 ' + esc(fmtTime(a.last_login_at)) : '尚未登录'}</div>
+          </div>
+        </div>
+        <span class="badge ${active ? 'b-active' : 'b-banned'}">${active ? '启用中' : '已停用'}</span>
+      </div>
+      <div class="ag-stats">
+        <span><b>${a.cards_total || 0}</b>卡密</span>
+        <span><b>${a.cards_unused || 0}</b>未使用</span>
+        <span><b>${a.cards_used || 0}</b>已使用</span>
+        <span>邀请码 ${esc(a.invite_code || '-')}</span>
+      </div>
+      <div class="item-actions">
+        <button class="btn btn-ghost btn-sm" data-act="toggle-agent" data-id="${a.id}" data-status="${active ? 'active' : 'disabled'}">${active ? '停用' : '启用'}</button>
+        <button class="btn btn-danger btn-sm" data-act="del-agent" data-id="${a.id}" data-account="${esc(a.account)}">删除</button>
+      </div>`;
+    body.appendChild(el);
+  });
+}
+
+if ($('newInvite')) $('newInvite').onclick = function () {
+  $('inviteCount').value = 1; $('inviteMax').value = 1; $('inviteNote').value = '';
+  $('inviteModal').classList.add('show');
+};
+if ($('inviteCancel')) $('inviteCancel').onclick = function () { $('inviteModal').classList.remove('show'); };
+if ($('inviteConfirm')) $('inviteConfirm').onclick = async function () {
+  const btn = $('inviteConfirm');
+  const count = parseInt($('inviteCount').value, 10) || 1;
+  const max_uses = parseInt($('inviteMax').value, 10) || 1;
+  const note = $('inviteNote').value.trim();
+  btn.disabled = true; btn.textContent = '生成中…';
+  try {
+    const j = await apiAgentAdmin('/admin/invites', { method: 'POST', body: JSON.stringify({ count, max_uses, note }) });
+    toast(j.msg || (j.code === 0 ? '已生成' : '生成失败'));
+    if (j.code === 0) { $('inviteModal').classList.remove('show'); loadAgents(true); }
+  } finally {
+    btn.disabled = false; btn.textContent = '生成';
+  }
+};
+if ($('inviteBody')) $('inviteBody').addEventListener('click', async function (e) {
+  const btn = e.target.closest('button'); if (!btn) return;
+  if (btn.dataset.act === 'copy-invite') { copyText(btn.dataset.code); return; }
+  if (btn.dataset.act === 'del-invite') {
+    if (!(await askConfirm({ title: '删除邀请码', message: '删除后该邀请码不能再用于注册代理，确认删除？', okText: '确认删除' }))) return;
+    const j = await apiAgentAdmin('/admin/invites/' + btn.dataset.id, { method: 'DELETE' });
+    toast(j.msg || '已删除');
+    if (j.code === 0) loadAgents(true);
+  }
+});
+if ($('agentBody')) $('agentBody').addEventListener('click', async function (e) {
+  const btn = e.target.closest('button'); if (!btn) return;
+  if (btn.dataset.act === 'toggle-agent') {
+    const next = btn.dataset.status === 'active' ? 'disabled' : 'active';
+    if (!(await askConfirm({
+      title: next === 'disabled' ? '停用代理' : '启用代理',
+      message: next === 'disabled' ? '停用后该代理立即掉线，不能再登录和生成卡密。' : '启用后该代理可以重新登录。',
+      okText: next === 'disabled' ? '确认停用' : '确认启用',
+      danger: next === 'disabled',
+    }))) return;
+    const j = await apiAgentAdmin('/admin/agents/' + btn.dataset.id + '/status', { method: 'POST', body: JSON.stringify({ status: next }) });
+    toast(j.msg || '已更新');
+    if (j.code === 0) loadAgents(true);
+  } else if (btn.dataset.act === 'del-agent') {
+    if (!(await askConfirm({ title: '删除代理', message: '确认删除代理「' + (btn.dataset.account || '') + '」？其未使用卡密会一并回收，此操作不可恢复。', okText: '确认删除' }))) return;
+    const j = await apiAgentAdmin('/admin/agents/' + btn.dataset.id, { method: 'DELETE' });
+    toast(j.msg || '已删除');
+    if (j.code === 0) loadAgents(true);
+  }
+});
+if ($('agGoCards')) $('agGoCards').onclick = function () { showView('cards'); };
+
 // 启动：校验现有会话
 (async () => {
-  try {
-    const j = await api('/me');
-    if (j.code === 0) { $('adminName').textContent = j.data.user; showMain(); }
-  } catch (e) { showLogin(); }
+  if (agentToken) {
+    ROLE = 'agent';
+    try {
+      const j = await apiAgent('/me');
+      if (j.code === 0) { agentMe = j.data.agent; showMain(); return; }
+    } catch (e) {}
+    clearAgentToken();
+    ROLE = 'author';
+  }
+  if (token) {
+    ROLE = 'author';
+    try {
+      const j = await apiAdmin('/me');
+      if (j.code === 0) { adminUser = (j.data && j.data.user) || 'admin'; showMain(); return; }
+    } catch (e) {}
+  }
+  showLogin();
 })();
 </script>
 </body>
