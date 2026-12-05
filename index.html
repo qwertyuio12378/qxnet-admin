@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-ver="v32">
+<html lang="zh-CN" data-ver="v33">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -618,7 +618,7 @@
         <button class="quick" data-quick="records">查看记录</button>
         <button class="quick" data-quick="map">访问地图</button>
         <button class="quick" data-quick="iplist">网络白名单</button>
-        <button class="quick agent-only hidden" data-quick="mycards">我的卡密</button>
+        <button class="quick agent-only hidden" data-quick="mycards">全部卡密</button>
       </div>
     </div>
 
@@ -730,7 +730,7 @@
         <div class="kvrow"><span class="k">代理卡密</span><span class="v"><b id="agCards">—</b> 张 · 未使用 <b id="agCardsUnused">—</b> 张</span></div>
         <div class="kvrow"><span class="k">剩余次数</span><span class="v"><b id="agQuotaLeft">—</b> 次 · 已生成 <b id="agQuotaUsed">—</b> 次</span></div>
         <div class="hostbox">
-          <div class="hostrow"><span>代理权限</span><b>仅本人卡密 · 独立登录</b></div>
+          <div class="hostrow"><span>代理权限</span><b>全站代理卡密 · 独立登录</b></div>
           <div class="hostrow"><span>注册方式</span><b>凭邀请码自助注册</b></div>
         </div>
       </div>
@@ -753,7 +753,7 @@
       <div class="card">
         <div class="account-row">
           <div class="ava" id="agSelfAva">A</div>
-          <div class="account-main"><b id="agSelfName">—</b><span id="agSelfSub">代理账号 · 仅本人卡密</span></div>
+          <div class="account-main"><b id="agSelfName">—</b><span id="agSelfSub">代理账号 · 全站代理卡密</span></div>
           <span class="badge b-active" id="agSelfState">正常</span>
         </div>
       </div>
@@ -769,7 +769,7 @@
       <div class="card menu">
         <button class="menu-item" id="agGoCards">
           <span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3.2" y="5.6" width="17.6" height="12.8" rx="3.2"/><path d="M8 10.2h8M8 13.8h4.6"/></svg></span>
-          我的卡密<span class="arr">›</span>
+          全部卡密<span class="arr">›</span>
         </button>
         <button class="menu-item danger" id="agLogout">
           <span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M15 4h3.2A1.8 1.8 0 0120 5.8v12.4A1.8 1.8 0 0118.2 20H15"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg></span>
@@ -1230,8 +1230,8 @@ function applyAgentShell() {
   if ($('homeLevelTitle')) $('homeLevelTitle').textContent = '代理等级';
   if ($('homePillLabel')) $('homePillLabel').textContent = '可售卡密：';
   if ($('homeLevelChip')) $('homeLevelChip').textContent = '授权代理';
-  if ($('homeDataRange')) $('homeDataRange').textContent = '仅本人卡密';
-  if ($('homeFuncPerm')) $('homeFuncPerm').textContent = '卡密生成与查看';
+  if ($('homeDataRange')) $('homeDataRange').textContent = '全站代理卡密';
+  if ($('homeFuncPerm')) $('homeFuncPerm').textContent = '卡密生成与管理';
   if ($('homeAccountCard')) $('homeAccountCard').classList.add('hidden');
   document.querySelectorAll('.quick').forEach(function (b) {
     const q = b.dataset.quick;
@@ -2432,7 +2432,7 @@ async function loadAgentMe() {
     agentMe = j.data.agent;
     renderAgentSelf(j.data.stats);
     if ($('sheetName')) $('sheetName').textContent = agentMe.account || '代理';
-    if ($('sheetRole')) $('sheetRole').textContent = '代理账号 · 仅本人卡密';
+    if ($('sheetRole')) $('sheetRole').textContent = '代理账号 · 全站代理卡密';
     if ($('sheetAva')) $('sheetAva').textContent = String(agentMe.account || 'A').charAt(0).toUpperCase();
     const c = await apiAgent('/cards');
     if (c.code === 0) {
@@ -2452,7 +2452,7 @@ function renderAgentSelf(stats) {
     cards_used: list.filter(function (c) { return c.used; }).length,
   };
   setText('agSelfName', a.account || '代理');
-  setText('agSelfSub', '代理账号 · 仅本人卡密');
+  setText('agSelfSub', '代理账号 · 全站代理卡密');
   setText('agSelfAva', String(a.account || 'A').charAt(0).toUpperCase());
   const badge = $('agSelfState');
   if (badge) {
