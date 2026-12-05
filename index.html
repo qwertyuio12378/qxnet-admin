@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-ver="v29">
+<html lang="zh-CN" data-ver="v30">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -507,7 +507,7 @@
       <button class="lg-link" id="toRegister">代理注册</button>
     </div>
   </div>
-  <div class="login-meta">QXNET Admin · v29</div>
+  <div class="login-meta">QXNET Admin · v30</div>
 </div>
 
 <!-- 代理注册视图 -->
@@ -567,7 +567,7 @@
       <button class="lg-link" id="backLogin">返回登录</button>
     </div>
   </div>
-  <div class="login-meta">QXNET Agent · v29</div>
+  <div class="login-meta">QXNET Agent · v30</div>
 </div>
 
 <!-- 主视图 -->
@@ -1006,9 +1006,17 @@
 <div class="modal-mask" id="inviteModal">
   <div class="modal">
     <h3>生成代理邀请码</h3>
-    <p class="modal-sub">代理用邀请码自助注册；每个邀请码仅可使用一次。</p>
+    <p class="modal-sub">代理用邀请码自助注册；每个邀请码仅可使用一次，可预设注册赠送的卡密次数。</p>
     <div class="field"><label>生成数量（1-30）</label><input id="inviteCount" type="number" min="1" max="30" value="1"></div>
-    <div class="field"><label>备注（可选）</label><input id="inviteNote" maxlength="60" placeholder="例如 给某位代理"></div>
+    <div class="field"><label>注册赠送次数（0 表示不赠送）</label><input id="inviteGift" type="number" min="0" max="100000" value="50"></div>
+    <div class="quota-chips" id="inviteGiftChips">
+      <button class="chip" type="button" data-gift="0">0</button>
+      <button class="chip" type="button" data-gift="10">10</button>
+      <button class="chip active" type="button" data-gift="50">50</button>
+      <button class="chip" type="button" data-gift="100">100</button>
+      <button class="chip" type="button" data-gift="500">500</button>
+    </div>
+    <div class="field" style="margin-top:13px"><label>备注（可选）</label><input id="inviteNote" maxlength="60" placeholder="例如 给某位代理"></div>
     <div class="modal-actions">
       <button class="btn btn-ghost" id="inviteCancel">取消</button>
       <button class="btn btn-primary" id="inviteConfirm">生成</button>
@@ -2484,7 +2492,7 @@ function renderInvites(list) {
       <div class="item-top">
         <div>
           <div class="invite-code">${esc(v.code)}</div>
-          <div class="invite-meta">${v.note ? esc(v.note) + ' · ' : ''}一次性邀请码 · ${full ? '已使用' : '未使用'}</div>
+          <div class="invite-meta">${v.note ? esc(v.note) + ' · ' : ''}一次性邀请码 · ${full ? '已使用' : '未使用'} · 赠送 ${Number(v.gift_quota || 0)} 次</div>
         </div>
         <span class="badge ${full ? 'b-used' : 'b-active'}">${full ? '不可用' : '可用'}</span>
       </div>
@@ -2533,16 +2541,24 @@ function renderAgents(list) {
 
 if ($('newInvite')) $('newInvite').onclick = function () {
   $('inviteCount').value = 1; $('inviteNote').value = '';
+  if ($('inviteGift')) $('inviteGift').value = 50;
+  document.querySelectorAll('#inviteGiftChips .chip').forEach(function (x) { x.classList.toggle('active', x.dataset.gift === '50'); });
   $('inviteModal').classList.add('show');
 };
+if ($('inviteGiftChips')) $('inviteGiftChips').addEventListener('click', function (e) {
+  const chip = e.target.closest('.chip'); if (!chip) return;
+  if ($('inviteGift')) $('inviteGift').value = chip.dataset.gift;
+  document.querySelectorAll('#inviteGiftChips .chip').forEach(function (x) { x.classList.toggle('active', x === chip); });
+});
 if ($('inviteCancel')) $('inviteCancel').onclick = function () { $('inviteModal').classList.remove('show'); };
 if ($('inviteConfirm')) $('inviteConfirm').onclick = async function () {
   const btn = $('inviteConfirm');
   const count = parseInt($('inviteCount').value, 10) || 1;
+  const gift_quota = Math.max(0, parseInt($('inviteGift').value, 10) || 0);
   const note = $('inviteNote').value.trim();
   btn.disabled = true; btn.textContent = '生成中…';
   try {
-    const j = await apiAgentAdmin('/admin/invites', { method: 'POST', body: JSON.stringify({ count, note }) });
+    const j = await apiAgentAdmin('/admin/invites', { method: 'POST', body: JSON.stringify({ count, gift_quota, note }) });
     toast(j.msg || (j.code === 0 ? '已生成' : '生成失败'));
     if (j.code === 0) { $('inviteModal').classList.remove('show'); loadAgents(true); }
   } finally {
