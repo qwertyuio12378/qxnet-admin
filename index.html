@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-ver="v28">
+<html lang="zh-CN" data-ver="v29">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -436,7 +436,14 @@
   .invite-acts{ display:flex; gap:8px; margin-top:10px; }
   .tab-item .ava.sm{ width:38px; height:38px; font-size:15px; }
   .nav-item.role-hide{ display:none; }
-  .tabbar.agent-mode{ grid-template-columns:repeat(3,1fr); }
+  .tabbar.agent-mode{ grid-template-columns:repeat(2,1fr); }
+  #mainView.agent-mode .quick-grid{ grid-template-columns:repeat(2,1fr); }
+  .quota-note{ font-size:12px; color:#667085; background:#F5F8FF; border:1px solid #E6EDFF; border-radius:11px;
+    padding:9px 12px; margin:2px 0 11px; line-height:1.5; }
+  .quota-note b{ color:#2F6BFF; }
+  .quota-note.low{ background:#FFF5F4; border-color:#FFE0DC; color:#B5473B; }
+  .quota-note.low b{ color:#D92D20; }
+  .quota-chips{ display:flex; gap:8px; flex-wrap:wrap; margin-top:2px; }
   .home-role-tip{ font-size:11.5px; color:#98A2B3; padding:0 4px 8px; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
@@ -500,7 +507,7 @@
       <button class="lg-link" id="toRegister">代理注册</button>
     </div>
   </div>
-  <div class="login-meta">QXNET Admin · v28</div>
+  <div class="login-meta">QXNET Admin · v29</div>
 </div>
 
 <!-- 代理注册视图 -->
@@ -560,7 +567,7 @@
       <button class="lg-link" id="backLogin">返回登录</button>
     </div>
   </div>
-  <div class="login-meta">QXNET Agent · v28</div>
+  <div class="login-meta">QXNET Agent · v29</div>
 </div>
 
 <!-- 主视图 -->
@@ -589,6 +596,8 @@
         <i class="vsep"></i><span class="k">数据范围</span><span class="v" id="homeDataRange">全站所有数据</span>
       </div>
       <div class="kvrow"><span class="k">可用功能</span><span class="v" id="homeFuncPerm">全站所有功能权限</span></div>
+      <div class="kvrow agent-only hidden"><span class="k">代理账号</span><span class="v" id="homeAgentAccount">—</span></div>
+      <div class="kvrow agent-only hidden"><span class="k">剩余次数</span><span class="v"><b id="homeQuotaLeft">—</b> 次 · 已生成 <b id="homeQuotaUsed">—</b> 张</span></div>
       <div class="kvrow"><span class="k">授权类型</span><span class="v">天卡 / 周卡 / 月卡 / 季卡 / 永久卡</span></div>
       <div class="hostbox">
         <div class="hostrow"><span>认证页</span><b id="homeAuthHost">读取中…</b></div>
@@ -606,7 +615,6 @@
         <button class="quick" data-quick="map">访问地图</button>
         <button class="quick" data-quick="iplist">网络白名单</button>
         <button class="quick agent-only hidden" data-quick="mycards">我的卡密</button>
-        <button class="quick agent-only hidden" data-quick="myagent">代理信息</button>
       </div>
     </div>
 
@@ -665,6 +673,7 @@
         <option value="quarter">季卡（90 天）</option>
         <option value="lifetime">永久卡</option>
       </select>
+      <div class="quota-note agent-only hidden" id="quotaNote">剩余可生成 <b id="quotaLeft">—</b> 次 · 已生成 <b id="quotaUsed">—</b> / 总次数 <b id="quotaTotal">—</b></div>
       <div class="genbar">
         <input id="cardCount" type="number" min="1" max="500" value="10" placeholder="数量">
         <button class="btn btn-primary" id="genCards">批量生成</button>
@@ -714,6 +723,7 @@
         </div>
         <div class="kvrow"><span class="k">启用中</span><span class="v" id="agActive">—</span><i class="vsep"></i><span class="k">已停用</span><span class="v" id="agDisabled">—</span></div>
         <div class="kvrow"><span class="k">代理卡密</span><span class="v"><b id="agCards">—</b> 张 · 未使用 <b id="agCardsUnused">—</b> 张</span></div>
+        <div class="kvrow"><span class="k">剩余次数</span><span class="v"><b id="agQuotaLeft">—</b> 次 · 已生成 <b id="agQuotaUsed">—</b> 次</span></div>
         <div class="hostbox">
           <div class="hostrow"><span>代理权限</span><b>仅本人卡密 · 独立登录</b></div>
           <div class="hostrow"><span>注册方式</span><b>凭邀请码自助注册</b></div>
@@ -980,7 +990,7 @@
       <span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3.4l7 3.1v5.4c0 4.2-3 8-7 9-4-1-7-4.8-7-9V6.5z"/><path d="M9 12.1l2.1 2.1 4-4.1"/></svg></span>
       网络白名单
     </button>
-    <button class="sheet-item" data-goto="agents">
+    <button class="sheet-item author-only" data-goto="agents">
       <span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.2" cy="8" r="3.1"/><path d="M4.2 19.2c0-2.8 2.7-4.4 6-4.4 1.5 0 2.9.35 4 .98"/><path d="M16.2 18.2l1.7 1.7 3.2-3.4"/></svg></span>
       <span id="sheetAgentsLabel">代理管理</span>
     </button>
@@ -996,13 +1006,33 @@
 <div class="modal-mask" id="inviteModal">
   <div class="modal">
     <h3>生成代理邀请码</h3>
-    <p class="modal-sub">代理用邀请码自助注册；每个邀请码可设置使用次数。</p>
+    <p class="modal-sub">代理用邀请码自助注册；每个邀请码仅可使用一次。</p>
     <div class="field"><label>生成数量（1-30）</label><input id="inviteCount" type="number" min="1" max="30" value="1"></div>
-    <div class="field"><label>每个可用次数（1-100）</label><input id="inviteMax" type="number" min="1" max="100" value="1"></div>
     <div class="field"><label>备注（可选）</label><input id="inviteNote" maxlength="60" placeholder="例如 给某位代理"></div>
     <div class="modal-actions">
       <button class="btn btn-ghost" id="inviteCancel">取消</button>
       <button class="btn btn-primary" id="inviteConfirm">生成</button>
+    </div>
+  </div>
+</div>
+
+<!-- 添加卡密次数弹窗 -->
+<div class="modal-mask" id="quotaModal">
+  <div class="modal">
+    <h3>添加卡密次数</h3>
+    <p class="modal-sub">给代理增加可生成卡密的次数，添加后立即生效。</p>
+    <div class="field"><label>代理</label><div class="mono" id="quotaAgent">—</div></div>
+    <div class="field"><label>当前剩余次数</label><div class="mono" id="quotaLeftNow">—</div></div>
+    <div class="field"><label>本次添加</label><input id="quotaAdd" type="number" min="1" max="100000" value="50"></div>
+    <div class="quota-chips">
+      <button class="chip" type="button" data-add="10">+10</button>
+      <button class="chip" type="button" data-add="50">+50</button>
+      <button class="chip" type="button" data-add="100">+100</button>
+      <button class="chip" type="button" data-add="500">+500</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="quotaCancel">取消</button>
+      <button class="btn btn-primary" id="quotaConfirm">确认添加</button>
     </div>
   </div>
 </div>
@@ -1170,13 +1200,13 @@ function showMain() {
 
 function applyAgentShell() {
   const tab = document.querySelector('.tabbar'); if (tab) tab.classList.add('agent-mode');
+  if ($('mainView')) $('mainView').classList.add('agent-mode');
   document.querySelectorAll('.nav-item').forEach(function (b) {
-    b.classList.toggle('role-hide', b.dataset.nav === 'users' || b.dataset.nav === 'records');
+    b.classList.toggle('role-hide', b.dataset.nav === 'users' || b.dataset.nav === 'records' || b.dataset.nav === 'agents');
   });
   if ($('agentAdmin')) $('agentAdmin').classList.add('hidden');
-  if ($('agentSelf')) $('agentSelf').classList.remove('hidden');
+  if ($('agentSelf')) $('agentSelf').classList.add('hidden');
   document.querySelectorAll('.author-only').forEach(function (el) { el.classList.add('hidden'); });
-  if ($('sheetAgentsLabel')) $('sheetAgentsLabel').textContent = '我的代理';
   if ($('homeSubTitle')) $('homeSubTitle').textContent = '代理工作台';
   if ($('homeLevelTitle')) $('homeLevelTitle').textContent = '代理等级';
   if ($('homePillLabel')) $('homePillLabel').textContent = '可售卡密：';
@@ -1195,6 +1225,7 @@ function applyAgentShell() {
 
 function applyAdminShell() {
   const tab = document.querySelector('.tabbar'); if (tab) tab.classList.remove('agent-mode');
+  if ($('mainView')) $('mainView').classList.remove('agent-mode');
   document.querySelectorAll('.nav-item').forEach(function (b) { b.classList.remove('role-hide'); });
   if ($('agentAdmin')) $('agentAdmin').classList.remove('hidden');
   if ($('agentSelf')) $('agentSelf').classList.add('hidden');
@@ -1382,13 +1413,13 @@ const SUBVIEWS = ['visitmap', 'domain', 'iplist'];
 const VIEW_TITLE = { home: '【QXNET 管理后台】', users: '用户管理', cards: '授权码', records: '记录查看', agents: '代理中心', visitmap: '访问地图', domain: '加载域名', iplist: '网络白名单' };
 function showView(name) {
   if (VIEWS.indexOf(name) < 0) name = 'home';
-  if (ROLE === 'agent' && (name === 'users' || name === 'records')) name = 'home';
+  if (ROLE === 'agent' && (name === 'users' || name === 'records' || name === 'agents')) name = 'home';
   currentTab = name;
   VIEWS.forEach(function (k) { const el = $('page-' + k); if (el) el.classList.toggle('hidden', k !== name); });
   const navKey = SUBVIEWS.indexOf(name) > -1 ? '' : name;
   document.querySelectorAll('.nav-item').forEach(function (b) { b.classList.toggle('active', b.dataset.nav === navKey); });
   const title = $('pageTitle');
-  if (title) title.textContent = (name === 'home' && ROLE === 'agent') ? '【QXNET 代理中心】' : (VIEW_TITLE[name] || '');
+  if (title) title.textContent = (name === 'home' && ROLE === 'agent') ? '【QXNET 代理工作台】' : (VIEW_TITLE[name] || '');
   const back = $('backBtn'); if (back) back.classList.toggle('hidden', SUBVIEWS.indexOf(name) < 0);
   window.scrollTo(0, 0);
   if (name === 'users') loadUsers();
@@ -1398,10 +1429,7 @@ function showView(name) {
   if (name === 'iplist') loadWhitelist();
   if (name === 'visitmap') setTimeout(function () { loadVisitMap(); }, 40);
   if (name === 'home') { updateStats(); loadHomeConfig(); if (ROLE === 'agent') loadAgentMe(); }
-  if (name === 'agents') {
-    if (ROLE === 'agent') renderAgentSelf();
-    else { loadAgents(); checkBuild(); }
-  }
+  if (name === 'agents') { loadAgents(); checkBuild(); }
 }
 document.querySelectorAll('.nav-item').forEach(function (b) { b.onclick = function () { showView(b.dataset.nav); }; });
 document.querySelectorAll('#mainView [data-goto]').forEach(function (el) { el.onclick = function () { showView(el.dataset.goto); }; });
@@ -1426,7 +1454,6 @@ document.querySelectorAll('.quick').forEach(function (b) {
     if (act === 'map') return showView('visitmap');
     if (act === 'iplist') return showView('iplist');
     if (act === 'mycards') return showView('cards');
-    if (act === 'myagent') return showView('agents');
   };
 });
 if ($('homeRefresh')) $('homeRefresh').onclick = function () {
@@ -1754,13 +1781,17 @@ $('cardBody').addEventListener('click', async e => {
 $('genCards').onclick = async () => {
   const type = $('cardType').value;
   const count = parseInt($('cardCount').value, 10) || 10;
+  if (ROLE === 'agent') {
+    const left = agentMe && agentMe.card_remaining != null ? Number(agentMe.card_remaining) : 0;
+    if (count > left) return toast('剩余生成次数不足，本次最多 ' + left + ' 张');
+  }
   const j = await api('/cards/batch', { method: 'POST', body: JSON.stringify({ type, count }) });
   toast(j.msg);
   if (j.code === 0) {
     const box = $('genResult');
     box.classList.remove('hidden');
     box.innerHTML = (j.data || []).map(c => `<div class="code">${esc(c)}</div>`).join('');
-    loadCards(true);
+    if (ROLE === 'agent') loadAgentMe(); else loadCards(true);
   }
 };
 $('refreshCards').onclick = () => loadCards(true);
@@ -2397,6 +2428,17 @@ function renderAgentSelf(stats) {
   setText('agSelfCreated', a.created_at ? fmtTime(a.created_at) : '—');
   setText('agSelfLogin', a.last_login_at ? fmtTime(a.last_login_at) : '尚未登录');
   setText('agSelfInvite', a.invite_code || '—');
+  const left = a.card_remaining != null ? a.card_remaining : 0;
+  const used = a.cards_generated != null ? a.cards_generated : 0;
+  const total = a.card_quota != null ? a.card_quota : 0;
+  setText('homeAgentAccount', a.account || '—');
+  setText('homeQuotaLeft', left);
+  setText('homeQuotaUsed', used);
+  setText('quotaLeft', left);
+  setText('quotaUsed', used);
+  setText('quotaTotal', total);
+  if ($('quotaNote')) $('quotaNote').classList.toggle('low', left <= 0);
+  if ($('cardCount')) $('cardCount').max = String(Math.max(1, Math.min(200, left)));
 }
 
 async function loadAgents(force) {
@@ -2410,6 +2452,8 @@ async function loadAgents(force) {
       setText('agDisabled', d.agents_disabled);
       setText('agCards', d.cards_total);
       setText('agCardsUnused', d.cards_unused);
+      setText('agQuotaLeft', d.quota_left != null ? d.quota_left : 0);
+      setText('agQuotaUsed', d.quota_used != null ? d.quota_used : 0);
     } else if (ov.code !== 0) {
       toast(ov.msg || '读取代理总览失败');
     }
@@ -2427,15 +2471,15 @@ function renderInvites(list) {
   body.innerHTML = '';
   if ($('inviteEmpty')) $('inviteEmpty').classList.toggle('hidden', list.length > 0);
   list.forEach(function (v) {
-    const used = Number(v.used_count || 0), max = Number(v.max_uses || 1);
-    const full = used >= max || v.status !== 'active';
+    const used = Number(v.used_count || 0);
+    const full = used >= 1 || v.status !== 'active';
     const el = document.createElement('div');
     el.className = 'item';
     el.innerHTML = `
       <div class="item-top">
         <div>
           <div class="invite-code">${esc(v.code)}</div>
-          <div class="invite-meta">${v.note ? esc(v.note) + ' · ' : ''}已用 ${used}/${max}${full ? ' · 不可再用' : ''}</div>
+          <div class="invite-meta">${v.note ? esc(v.note) + ' · ' : ''}一次性邀请码 · ${full ? '已使用' : '未使用'}</div>
         </div>
         <span class="badge ${full ? 'b-used' : 'b-active'}">${full ? '不可用' : '可用'}</span>
       </div>
@@ -2470,9 +2514,11 @@ function renderAgents(list) {
         <span><b>${a.cards_total || 0}</b>卡密</span>
         <span><b>${a.cards_unused || 0}</b>未使用</span>
         <span><b>${a.cards_used || 0}</b>已使用</span>
+        <span><b>${a.card_remaining != null ? a.card_remaining : 0}</b>剩余次数</span>
         <span>邀请码 ${esc(a.invite_code || '-')}</span>
       </div>
       <div class="item-actions">
+        <button class="btn btn-ghost btn-sm" data-act="add-quota" data-id="${a.id}" data-account="${esc(a.account)}" data-left="${a.card_remaining != null ? a.card_remaining : 0}">添加次数</button>
         <button class="btn btn-ghost btn-sm" data-act="toggle-agent" data-id="${a.id}" data-status="${active ? 'active' : 'disabled'}">${active ? '停用' : '启用'}</button>
         <button class="btn btn-danger btn-sm" data-act="del-agent" data-id="${a.id}" data-account="${esc(a.account)}">删除</button>
       </div>`;
@@ -2481,18 +2527,17 @@ function renderAgents(list) {
 }
 
 if ($('newInvite')) $('newInvite').onclick = function () {
-  $('inviteCount').value = 1; $('inviteMax').value = 1; $('inviteNote').value = '';
+  $('inviteCount').value = 1; $('inviteNote').value = '';
   $('inviteModal').classList.add('show');
 };
 if ($('inviteCancel')) $('inviteCancel').onclick = function () { $('inviteModal').classList.remove('show'); };
 if ($('inviteConfirm')) $('inviteConfirm').onclick = async function () {
   const btn = $('inviteConfirm');
   const count = parseInt($('inviteCount').value, 10) || 1;
-  const max_uses = parseInt($('inviteMax').value, 10) || 1;
   const note = $('inviteNote').value.trim();
   btn.disabled = true; btn.textContent = '生成中…';
   try {
-    const j = await apiAgentAdmin('/admin/invites', { method: 'POST', body: JSON.stringify({ count, max_uses, note }) });
+    const j = await apiAgentAdmin('/admin/invites', { method: 'POST', body: JSON.stringify({ count, note }) });
     toast(j.msg || (j.code === 0 ? '已生成' : '生成失败'));
     if (j.code === 0) { $('inviteModal').classList.remove('show'); loadAgents(true); }
   } finally {
@@ -2509,8 +2554,40 @@ if ($('inviteBody')) $('inviteBody').addEventListener('click', async function (e
     if (j.code === 0) loadAgents(true);
   }
 });
+
+// ===== 代理卡密次数 =====
+let quotaAgentId = null;
+if ($('quotaModal')) $('quotaModal').addEventListener('click', function (e) {
+  const chip = e.target.closest('.quota-chips .chip'); if (!chip) return;
+  const input = $('quotaAdd'); if (input) input.value = chip.dataset.add;
+  document.querySelectorAll('#quotaModal .quota-chips .chip').forEach(function (x) { x.classList.toggle('active', x === chip); });
+});
+if ($('quotaCancel')) $('quotaCancel').onclick = function () { $('quotaModal').classList.remove('show'); };
+if ($('quotaConfirm')) $('quotaConfirm').onclick = async function () {
+  const add = parseInt($('quotaAdd').value, 10) || 0;
+  if (add < 1) return toast('请输入要添加的次数');
+  if (!quotaAgentId) return;
+  const btn = $('quotaConfirm');
+  btn.disabled = true; btn.textContent = '添加中…';
+  try {
+    const j = await apiAgentAdmin('/admin/agents/' + quotaAgentId + '/quota', { method: 'POST', body: JSON.stringify({ add }) });
+    toast(j.msg || (j.code === 0 ? '已添加' : '添加失败'));
+    if (j.code === 0) { $('quotaModal').classList.remove('show'); loadAgents(true); }
+  } finally {
+    btn.disabled = false; btn.textContent = '确认添加';
+  }
+};
 if ($('agentBody')) $('agentBody').addEventListener('click', async function (e) {
   const btn = e.target.closest('button'); if (!btn) return;
+  if (btn.dataset.act === 'add-quota') {
+    quotaAgentId = btn.dataset.id;
+    setText('quotaAgent', btn.dataset.account || '');
+    setText('quotaLeftNow', (btn.dataset.left || 0) + ' 次');
+    if ($('quotaAdd')) $('quotaAdd').value = 50;
+    document.querySelectorAll('#quotaModal .quota-chips .chip').forEach(function (x) { x.classList.remove('active'); });
+    if ($('quotaModal')) $('quotaModal').classList.add('show');
+    return;
+  }
   if (btn.dataset.act === 'toggle-agent') {
     const next = btn.dataset.status === 'active' ? 'disabled' : 'active';
     if (!(await askConfirm({
