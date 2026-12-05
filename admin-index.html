@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-ver="v31">
+<html lang="zh-CN" data-ver="v32">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -623,7 +623,7 @@
     </div>
 
     <div class="card">
-      <div class="card-title">卡密数据</div>
+      <div class="card-title" id="homeCardsTitle">卡密数据</div>
       <div class="datarow"><span>卡密总数</span><span class="v"><b id="homeCardsTotal">—</b><em>个</em></span></div>
       <div class="datarow"><span>未使用卡密数量</span><span class="v"><b id="homeCardsUnused">—</b><em>个</em></span></div>
       <div class="datarow"><span>已使用卡密数量</span><span class="v"><b id="homeCardsUsed">—</b><em>个</em></span></div>
@@ -685,7 +685,7 @@
       </div>
     </div>
     <div class="card">
-      <div class="card-title">卡密列表</div>
+      <div class="card-title">卡密列表 <span class="agent-only hidden" style="font-size:11.5px;color:var(--sub);font-weight:500">· 全部代理</span></div>
       <div class="gen-result hidden" id="genResult"></div>
       <div class="list" id="cardBody"></div>
       <div class="empty hidden" id="cardEmpty">暂无卡密</div>
@@ -1226,6 +1226,7 @@ function applyAgentShell() {
   if ($('agentSelf')) $('agentSelf').classList.add('hidden');
   document.querySelectorAll('.author-only').forEach(function (el) { el.classList.add('hidden'); });
   if ($('homeSubTitle')) $('homeSubTitle').textContent = '代理工作台';
+  if ($('homeCardsTitle')) $('homeCardsTitle').textContent = '全站代理卡密';
   if ($('homeLevelTitle')) $('homeLevelTitle').textContent = '代理等级';
   if ($('homePillLabel')) $('homePillLabel').textContent = '可售卡密：';
   if ($('homeLevelChip')) $('homeLevelChip').textContent = '授权代理';
@@ -1250,6 +1251,7 @@ function applyAdminShell() {
   document.querySelectorAll('.author-only').forEach(function (el) { el.classList.remove('hidden'); });
   if ($('sheetAgentsLabel')) $('sheetAgentsLabel').textContent = '代理管理';
   if ($('homeSubTitle')) $('homeSubTitle').textContent = '运营控制台';
+  if ($('homeCardsTitle')) $('homeCardsTitle').textContent = '卡密数据';
   if ($('homeLevelTitle')) $('homeLevelTitle').textContent = '当前等级';
   if ($('homePillLabel')) $('homePillLabel').textContent = '可售卡密：';
   if ($('homeLevelChip')) $('homeLevelChip').textContent = '超级管理员';
@@ -1771,6 +1773,7 @@ function renderCards(list) {
       </div>
       <div class="item-grid">
         <div class="kv"><span class="k">类型</span><span class="v">${TYPE_CN[c.type] || c.type}</span></div>
+        ${ROLE === 'agent' ? `<div class="kv"><span class="k">所属代理</span><span class="v">${esc(c.agent_account || '—')}</span></div>` : ''}
         <div class="kv"><span class="k">创建时间</span><span class="v">${esc(fmtTime(c.created_at))}</span></div>
         <div class="kv"><span class="k">使用账号</span><span class="v mono">${c.used ? (c.bound_email ? esc(c.bound_email) : '-') : '-'}</span></div>
         <div class="kv"><span class="k">到期时间</span><span class="v">${c.used && c.expires_at ? esc(fmtTime(c.expires_at)) : '-'}</span></div>
