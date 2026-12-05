@@ -1241,6 +1241,7 @@ function applyAdminShell() {
   document.querySelectorAll('.quick').forEach(function (b) { b.classList.remove('hidden'); });
   document.querySelectorAll('.agent-only').forEach(function (el) { el.classList.add('hidden'); });
   if ($('customCardBtn')) $('customCardBtn').classList.remove('hidden');
+  if ($('cardCount')) $('cardCount').max = '500';
 }
 let drawerReady = false;
 function initDrawer() {
@@ -2438,7 +2439,11 @@ function renderAgentSelf(stats) {
   setText('quotaUsed', used);
   setText('quotaTotal', total);
   if ($('quotaNote')) $('quotaNote').classList.toggle('low', left <= 0);
-  if ($('cardCount')) $('cardCount').max = String(Math.max(1, Math.min(200, left)));
+  if ($('cardCount')) {
+    const max = String(Math.max(1, Math.min(200, left)));
+    $('cardCount').max = max;
+    if ((parseInt($('cardCount').value, 10) || 0) > Number(max)) $('cardCount').value = max;
+  }
 }
 
 async function loadAgents(force) {
