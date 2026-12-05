@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-ver="v30">
+<html lang="zh-CN" data-ver="v31">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -415,6 +415,10 @@
   .sheet-head .ava{ width:42px; height:42px; font-size:17px; }
   .sheet-head b{ display:block; font-size:15.5px; }
   .sheet-head span{ font-size:11.5px; color:#98A2B3; }
+  .sheet-meta{ margin:2px 2px 8px; padding:2px 12px; border:1px solid var(--line); border-radius:14px; background:var(--soft); }
+  .sm-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:7px 0; font-size:12.5px; color:var(--sub); }
+  .sm-row + .sm-row{ border-top:1px solid var(--line); }
+  .sm-row b{ color:var(--ink); font-weight:600; font-size:12.5px; }
   .sheet-item{ width:100%; display:flex; align-items:center; gap:10px; border:0; background:none; padding:13px 8px;
     font-size:14.5px; color:#1D2939; border-radius:12px; }
   .sheet-item:active{ background:#F7F9FC; }
@@ -720,6 +724,7 @@
         <div class="level-head">
           <span class="level-title">代理体系</span>
           <span class="pill">代理：<b id="agTotal">—</b> 个</span>
+          <button class="mini-btn" id="agRefresh" style="margin-left:auto">刷新</button>
         </div>
         <div class="kvrow"><span class="k">启用中</span><span class="v" id="agActive">—</span><i class="vsep"></i><span class="k">已停用</span><span class="v" id="agDisabled">—</span></div>
         <div class="kvrow"><span class="k">代理卡密</span><span class="v"><b id="agCards">—</b> 张 · 未使用 <b id="agCardsUnused">—</b> 张</span></div>
@@ -978,6 +983,10 @@
       <div class="ava" id="sheetAva">A</div>
       <div><b id="sheetName">admin</b><span id="sheetRole">超级管理员 · 全站数据</span></div>
     </div>
+    <div class="sheet-meta agent-only hidden" id="sheetAgentMeta">
+      <div class="sm-row"><span>注册时间</span><b id="sheetCreated">—</b></div>
+      <div class="sm-row"><span>最近登录</span><b id="sheetLastLogin">—</b></div>
+    </div>
     <button class="sheet-item author-only" data-goto="visitmap">
       <span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 21c4.2-4.6 6.4-7.7 6.4-10.4A6.4 6.4 0 005.6 10.6c0 2.7 2.2 5.8 6.4 10.4z"/><circle cx="12" cy="10.3" r="2.3"/></svg></span>
       访问地图
@@ -1050,6 +1059,7 @@
 <script>
 const $ = id => document.getElementById(id);
 let currentTab = 'home';
+let agentsTimer = null;
 let resetTarget = null;
 let banTarget = null;
 
@@ -1423,6 +1433,7 @@ const VIEW_TITLE = { home: '【QXNET 管理后台】', users: '用户管理', ca
 function showView(name) {
   if (VIEWS.indexOf(name) < 0) name = 'home';
   if (ROLE === 'agent' && (name === 'users' || name === 'records' || name === 'agents')) name = 'home';
+  if (agentsTimer) { clearInterval(agentsTimer); agentsTimer = null; }
   currentTab = name;
   VIEWS.forEach(function (k) { const el = $('page-' + k); if (el) el.classList.toggle('hidden', k !== name); });
   const navKey = SUBVIEWS.indexOf(name) > -1 ? '' : name;
@@ -1438,9 +1449,23 @@ function showView(name) {
   if (name === 'iplist') loadWhitelist();
   if (name === 'visitmap') setTimeout(function () { loadVisitMap(); }, 40);
   if (name === 'home') { updateStats(); loadHomeConfig(); if (ROLE === 'agent') loadAgentMe(); }
-  if (name === 'agents') { loadAgents(); checkBuild(); }
+  if (name === 'agents') {
+    loadAgents(true);
+    checkBuild();
+    // 代理注册/生成卡密随时可能发生，停留期间每 10 秒自动刷新
+    agentsTimer = setInterval(function () {
+      if (currentTab === 'agents' && !document.hidden) loadAgents(true);
+    }, 10000);
+  }
 }
 document.querySelectorAll('.nav-item').forEach(function (b) { b.onclick = function () { showView(b.dataset.nav); }; });
+if ($('agRefresh')) $('agRefresh').onclick = function () { loadAgents(true); toast('代理数据已刷新'); };
+document.addEventListener('visibilitychange', function () {
+  if (!document.hidden && currentTab === 'agents' && ROLE !== 'agent') loadAgents(true);
+});
+window.addEventListener('focus', function () {
+  if (currentTab === 'agents' && ROLE !== 'agent' && !document.hidden) loadAgents(true);
+});
 document.querySelectorAll('#mainView [data-goto]').forEach(function (el) { el.onclick = function () { showView(el.dataset.goto); }; });
 if ($('avatarBtn')) $('avatarBtn').onclick = openAvatarSheet;
 if ($('backBtn')) $('backBtn').onclick = function () { showView('agents'); };
@@ -2394,7 +2419,7 @@ if ($('wlBody')) $('wlBody').addEventListener('click', async e => {
 });
 
 // ===== 代理体系 =====
-let agentsCache = null, invitesCache = null;
+let agentsCache = null, invitesCache = null, agentsLoading = false, agentsAt = 0;
 function setText(id, v) { const e = $(id); if (e) e.textContent = v; }
 
 async function loadAgentMe() {
@@ -2436,6 +2461,8 @@ function renderAgentSelf(stats) {
   setText('agSelfUsed', st.cards_used != null ? st.cards_used : '—');
   setText('agSelfCreated', a.created_at ? fmtTime(a.created_at) : '—');
   setText('agSelfLogin', a.last_login_at ? fmtTime(a.last_login_at) : '尚未登录');
+  setText('sheetCreated', a.created_at ? fmtTime(a.created_at) : '—');
+  setText('sheetLastLogin', a.last_login_at ? fmtTime(a.last_login_at) : '尚未登录');
   setText('agSelfInvite', a.invite_code || '—');
   const left = a.card_remaining != null ? a.card_remaining : 0;
   const used = a.cards_generated != null ? a.cards_generated : 0;
@@ -2455,7 +2482,9 @@ function renderAgentSelf(stats) {
 }
 
 async function loadAgents(force) {
+  if (agentsLoading) return;
   if ($('agentBody') && !agentsCache) $('agentBody').innerHTML = skeletonRows(2);
+  agentsLoading = true;
   try {
     const ov = await apiAgentAdmin('/admin/overview');
     if (ov.code === 0 && ov.data) {
@@ -2474,8 +2503,11 @@ async function loadAgents(force) {
     if (ag.code === 0) { agentsCache = ag.data || []; renderAgents(agentsCache); }
     const iv = await apiAgentAdmin('/admin/invites');
     if (iv.code === 0) { invitesCache = iv.data || []; renderInvites(invitesCache); }
+    agentsAt = Date.now();
   } catch (e) {
     toast('读取代理数据失败');
+  } finally {
+    agentsLoading = false;
   }
 }
 
